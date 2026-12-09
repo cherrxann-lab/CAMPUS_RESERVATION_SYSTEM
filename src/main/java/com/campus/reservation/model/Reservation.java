@@ -4,7 +4,6 @@ package com.campus.reservation.model;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,10 +12,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-
+import jakarta.persistence.PrePersist;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Reservation {
@@ -54,6 +54,7 @@ public class Reservation {
 
     @NotBlank(message = "Purpose is required")
     @Column(nullable = false, length = 1000)
+    @Size(max = 1000, message = "Purpose must be 1000 characters or fewer")
     private String purpose;
 
     @NotNull(message = "Reservation status is required")
@@ -62,6 +63,7 @@ public class Reservation {
     private Status status = Status.PENDING;
 
     @Column(length = 1000)
+    @Size(max = 1000, message = "Decision reason must be 1000 characters or fewer")
     private String decisionReason;
 
     @Column(name = "created_at", nullable = false, updatable = false)

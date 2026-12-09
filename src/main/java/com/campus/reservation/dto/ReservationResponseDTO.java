@@ -1,7 +1,9 @@
+
 package com.campus.reservation.dto;
 
-import com.campus.reservation.model.Reservation;
 import java.time.LocalDateTime;
+
+import com.campus.reservation.model.Reservation;
 
 public class ReservationResponseDTO {
     private Long id;
@@ -14,6 +16,7 @@ public class ReservationResponseDTO {
     private String purpose;
     private Reservation.Status status;
     private LocalDateTime createdAt;
+    private String decisionReason;
 
     // Getters and Setters
     public Long getId() {
@@ -96,6 +99,14 @@ public class ReservationResponseDTO {
         this.createdAt = createdAt;
     }
 
+    public String getDecisionReason() {
+        return decisionReason;
+    }
+
+    public void setDecisionReason(String decisionReason) {
+        this.decisionReason = decisionReason;
+    }
+
     // Static factory method to convert from entity
     public static ReservationResponseDTO fromEntity(Reservation reservation) {
         ReservationResponseDTO dto = new ReservationResponseDTO();
@@ -109,6 +120,7 @@ public class ReservationResponseDTO {
         dto.setPurpose(reservation.getPurpose());
         dto.setStatus(reservation.getStatus());
         dto.setCreatedAt(reservation.getCreatedAt());
+        dto.setDecisionReason(reservation.getDecisionReason());
         return dto;
     }
 }

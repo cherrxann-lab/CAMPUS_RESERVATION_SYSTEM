@@ -1,38 +1,33 @@
 package com.campus.reservation.dto;
 
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public class ReservationRequestDTO {
-    @NotNull
+
+    @NotNull(message = "Facility is required")
     private Long facilityId;
 
-    @NotNull
-    private Long userId;
-
-    @NotNull
+    @NotNull(message = "Start time is required")
+    @Future(message = "Start time must be in the future")
     private LocalDateTime startTime;
 
-    @NotNull
+    @NotNull(message = "End time is required")
+    @Future(message = "End time must be in the future")
     private LocalDateTime endTime;
 
+    @NotBlank(message = "Purpose is required")
     private String purpose;
 
-    // Getters and Setters
     public Long getFacilityId() {
         return facilityId;
     }
 
     public void setFacilityId(Long facilityId) {
         this.facilityId = facilityId;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 
     public LocalDateTime getStartTime() {

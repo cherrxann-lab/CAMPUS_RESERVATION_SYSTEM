@@ -1,4 +1,3 @@
-
 package com.campus.reservation.model;
 
 import jakarta.persistence.Column;
@@ -6,6 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Facility {
@@ -14,18 +17,28 @@ public class Facility {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Facility name is required")
     @Column(nullable = false)
+    @Size(max = 255, message = "Facility name must be 255 characters or fewer")
     private String name;
 
+    @NotBlank(message = "Facility description is required")
     @Column(nullable = false, length = 1000)
+    @Size(max = 1000, message = "Facility description must be 1000 characters or fewer")
     private String description;
 
+    @NotBlank(message = "Facility type is required")
     @Column(nullable = false)
+    @Size(max = 255, message = "Facility type must be 255 characters or fewer")
     private String type;
 
+    @NotBlank(message = "Facility location is required")
     @Column(nullable = false)
+    @Size(max = 255, message = "Facility location must be 255 characters or fewer")
     private String location;
 
+    @NotNull(message = "Facility capacity is required")
+    @Min(value = 1, message = "Facility capacity must be at least 1")
     @Column(nullable = false)
     private Integer capacity;
 

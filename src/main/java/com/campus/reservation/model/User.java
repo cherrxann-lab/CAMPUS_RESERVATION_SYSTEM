@@ -1,17 +1,18 @@
-
 package com.campus.reservation.model;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class User {
@@ -27,10 +28,14 @@ public class User {
     @NotBlank(message = "Email is required")
     @Email(message = "Enter a valid email address")
     @Column(nullable = false, unique = true)
+    @Size(max = 255, message = "Email must be 255 characters or fewer")
     private String email;
 
+    // Accepted on input, never included in a response.
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @NotBlank(message = "Password is required")
     @Column(nullable = false)
+    @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
     private String password;
 
     @NotNull(message = "User role is required")
@@ -40,7 +45,6 @@ public class User {
 
     public enum Role {
         STUDENT,
-        FACULTY,
         ADMIN
     }
 

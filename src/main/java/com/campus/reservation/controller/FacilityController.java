@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.campus.reservation.model.Facility;
 import com.campus.reservation.service.FacilityService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/facilities")
 public class FacilityController {
@@ -38,14 +40,14 @@ public class FacilityController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Facility addFacility(@RequestBody Facility facility) {
+    public Facility addFacility(@Valid @RequestBody Facility facility) {
         return facilityService.createFacility(facility);
     }
 
     @PutMapping("/{id}")
     public Facility updateFacility(
             @PathVariable Long id,
-            @RequestBody Facility updatedFacility) {
+            @Valid @RequestBody Facility updatedFacility) {
 
         return facilityService.updateFacility(id, updatedFacility);
     }

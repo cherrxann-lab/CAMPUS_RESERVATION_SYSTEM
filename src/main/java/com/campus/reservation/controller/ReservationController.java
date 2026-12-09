@@ -1,109 +1,138 @@
-
 package com.campus.reservation.controller;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.campus.reservation.dto.ReservationRequestDTO;
+import com.campus.reservation.dto.ReservationResponseDTO;
+import com.campus.reservation.exception.ForbiddenException;
 import com.campus.reservation.model.Reservation;
-import com.campus.reservation.repository.ReservationRepository;
+import com.campus.reservation.model.User;
+import com.campus.reservation.security.UserPrincipal;
 import com.campus.reservation.service.ReservationService;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
+/**
+ * The acting user always comes from the authenticated session, never from a
+ * request parameter. Role rules live in SecurityConfig.
+ */
 @RestController
 @RequestMapping("/api/reservations")
 public class ReservationController {
 
-    private final ReservationRepository reservationRepository;
     private final ReservationService reservationService;
 
-    public ReservationController(
-            ReservationRepository reservationRepository,
-            ReservationService reservationService) {
-        this.reservationRepository = reservationRepository;
+    public ReservationController(ReservationService reservationService) {
         this.reservationService = reservationService;
     }
 
+    /** Admin: every reservation in the system. */
+    @GetMapping
+    public List<ReservationResponseDTO> getAllReservations() {
+        return toDtos(reservationService.getAll());
+    }
+
+    /** The signed-in user's own reservations. */
+    @GetMapping("/mine")
+    public List<ReservationResponseDTO> getMyReservations(
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        return toDtos(reservationService.getByUser(principal.getId()));
+    }
+
+    /** Admin: the review queue. */
     @GetMapping("/pending")
-    public List<Reservation> getPendingReservations() {
-        return reservationRepository.findByStatus(
-                Reservation.Status.PENDING
-        );
+    public List<ReservationResponseDTO> getPendingReservations() {
+        return toDtos(reservationService.getByStatus(Reservation.Status.PENDING));
+    }
+
+    /**
+     * Admin can read any user's reservations; a student may read only their
+     * own. Anything else is a 403 rather than a silent empty list.
+     */
+    @GetMapping("/user/{userId}")
+    public List<ReservationResponseDTO> getReservationsForUser(
+            @PathVariable Long userId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        if (principal.getRole() != User.Role.ADMIN
+                && !principal.getId().equals(userId)) {
+            throw new ForbiddenException(
+                    "You can only view your own reservations.");
+        }
+
+        return toDtos(reservationService.getByUser(userId));
+    }
+
+    /** Admin: reservations for one facility. */
+    @GetMapping("/facility/{facilityId}")
+    public List<ReservationResponseDTO> getReservationsForFacility(
+            @PathVariable Long facilityId) {
+
+        return toDtos(reservationService.getByFacility(facilityId));
     }
 
     @PostMapping
-    public Reservation createReservation(
-            @RequestParam Long userId,
-            @RequestParam Long facilityId,
-            @RequestBody ReservationRequest request) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO createReservation(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ReservationRequestDTO request) {
 
-        return reservationService.createReservation(
-                userId,
-                facilityId,
-                request.getStartTime(),
-                request.getEndTime(),
-                request.getPurpose()
+        return ReservationResponseDTO.fromEntity(
+                reservationService.createReservation(
+                        principal.getId(),
+                        request.getFacilityId(),
+                        request.getStartTime(),
+                        request.getEndTime(),
+                        request.getPurpose()
+                )
         );
     }
 
     @PostMapping("/{id}/approve")
-    public Reservation approveReservation(
-            @PathVariable Long id,
-            @RequestParam Long reviewerId) {
-
-        return reservationService.approveReservation(id, reviewerId);
+    public ReservationResponseDTO approveReservation(@PathVariable Long id) {
+        return ReservationResponseDTO.fromEntity(
+                reservationService.approveReservation(id));
     }
 
     @PostMapping("/{id}/reject")
-    public Reservation rejectReservation(
+    public ReservationResponseDTO rejectReservation(
             @PathVariable Long id,
-            @RequestParam Long reviewerId,
-            @RequestBody RejectionRequest request) {
+            @Valid @RequestBody RejectionRequest request) {
 
-        return reservationService.rejectReservation(
-                id,
-                reviewerId,
-                request.getReason()
-        );
+        return ReservationResponseDTO.fromEntity(
+                reservationService.rejectReservation(id, request.getReason()));
     }
 
-    public static class ReservationRequest {
-        private LocalDateTime startTime;
-        private LocalDateTime endTime;
-        private String purpose;
+    @PostMapping("/{id}/cancel")
+    public ReservationResponseDTO cancelReservation(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
 
-        public LocalDateTime getStartTime() {
-            return startTime;
-        }
+        return ReservationResponseDTO.fromEntity(
+                reservationService.cancel(id, principal.getId()));
+    }
 
-        public void setStartTime(LocalDateTime startTime) {
-            this.startTime = startTime;
-        }
-
-        public LocalDateTime getEndTime() {
-            return endTime;
-        }
-
-        public void setEndTime(LocalDateTime endTime) {
-            this.endTime = endTime;
-        }
-
-        public String getPurpose() {
-            return purpose;
-        }
-
-        public void setPurpose(String purpose) {
-            this.purpose = purpose;
-        }
+    private static List<ReservationResponseDTO> toDtos(List<Reservation> reservations) {
+        return reservations.stream()
+                .map(ReservationResponseDTO::fromEntity)
+                .toList();
     }
 
     public static class RejectionRequest {
+
+        @NotBlank(message = "A rejection reason is required")
         private String reason;
 
         public String getReason() {

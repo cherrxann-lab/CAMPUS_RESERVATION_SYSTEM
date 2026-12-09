@@ -12,18 +12,8 @@ if not exist mvnw.cmd (
     exit /b 1
 )
 
-echo [1/2] Building the project with Maven...
-call mvnw.cmd clean package -DskipTests
-
-if %ERRORLEVEL% neq 0 (
-    echo.
-    echo ERROR: Build failed!
-    pause
-    exit /b 1
-)
-
-echo.
-echo [2/2] Starting the Spring Boot application...
+REM spring-boot:run compiles the project itself, so no separate package step.
+echo Starting the Spring Boot application...
 echo The application will be available at: http://localhost:8080
 echo Press Ctrl+C to stop the server.
 echo.

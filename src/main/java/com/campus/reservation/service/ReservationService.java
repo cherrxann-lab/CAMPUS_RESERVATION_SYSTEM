@@ -1,4 +1,3 @@
-
 package com.campus.reservation.service;
 
 import java.time.LocalDateTime;
@@ -7,7 +6,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.campus.reservation.exception.ForbiddenException;
 import com.campus.reservation.exception.ReservationConflictException;
+import com.campus.reservation.exception.ResourceNotFoundException;
 import com.campus.reservation.model.Facility;
 import com.campus.reservation.model.Reservation;
 import com.campus.reservation.model.User;
@@ -29,21 +30,6 @@ public class ReservationService {
         this.reservationRepository = reservationRepository;
         this.userRepository = userRepository;
         this.facilityRepository = facilityRepository;
-    }
-
-    private User getAuthorizedReviewer(Long reviewerId) {
-        User reviewer = userRepository.findById(reviewerId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Reviewer not found."));
-
-        User.Role role = reviewer.getRole();
-
-        if (role != User.Role.ADMIN) {
-            throw new IllegalArgumentException(
-                    "Only admins can review reservations.");
-        }
-
-        return reviewer;
     }
 
     @Transactional
@@ -72,11 +58,13 @@ public class ReservationService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User", "id", userId));
 
-        Facility facility = facilityRepository.findById(facilityId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Facility not found."));
+        // Row lock: serializes concurrent bookings for the same facility so the
+        // conflict check below cannot be raced by another request.
+        Facility facility = facilityRepository.findByIdForUpdate(facilityId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facility", "id", facilityId));
 
         if (!facility.isAvailable()) {
             throw new IllegalArgumentException(
@@ -103,23 +91,24 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    /** Callers must already be authorized as ADMIN (see SecurityConfig). */
     @Transactional
-    public Reservation approveReservation(
-            Long reservationId,
-            Long reviewerId) {
-
-        getAuthorizedReviewer(reviewerId);
+    public Reservation approveReservation(Long reservationId) {
 
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Reservation not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
 
         if (reservation.getStatus() != Reservation.Status.PENDING) {
             throw new IllegalArgumentException(
                     "Only pending reservations can be approved.");
         }
 
-        Facility facility = reservation.getFacility();
+        // Lock the facility row before re-checking conflicts.
+        Facility facility = facilityRepository.findByIdForUpdate(
+                reservation.getFacility().getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facility", "id", reservation.getFacility().getId()));
 
         if (!facility.isAvailable()) {
             throw new IllegalArgumentException(
@@ -143,17 +132,15 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    /** Callers must already be authorized as ADMIN (see SecurityConfig). */
     @Transactional
     public Reservation rejectReservation(
             Long reservationId,
-            Long reviewerId,
             String reason) {
 
-        getAuthorizedReviewer(reviewerId);
-
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Reservation not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
 
         if (reservation.getStatus() != Reservation.Status.PENDING) {
             throw new IllegalArgumentException(
@@ -175,11 +162,11 @@ public class ReservationService {
     public Reservation cancel(Long reservationId, Long userId) {
 
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Reservation not found."));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
 
         if (!reservation.getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException(
+            throw new ForbiddenException(
                     "You can only cancel your own reservations.");
         }
 
@@ -199,10 +186,14 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
+    public List<Reservation> getByStatus(Reservation.Status status) {
+        return reservationRepository.findByStatus(status);
+    }
+
     public List<Reservation> getByUser(Long userId) {
 
         if (!userRepository.existsById(userId)) {
-            throw new IllegalArgumentException("User not found.");
+            throw new ResourceNotFoundException("User", "id", userId);
         }
 
         return reservationRepository.findByUserId(userId);
@@ -215,7 +206,7 @@ public class ReservationService {
     public List<Reservation> getByFacility(Long facilityId) {
 
         if (!facilityRepository.existsById(facilityId)) {
-            throw new IllegalArgumentException("Facility not found.");
+            throw new ResourceNotFoundException("Facility", "id", facilityId);
         }
 
         return reservationRepository.findByFacilityId(facilityId);
