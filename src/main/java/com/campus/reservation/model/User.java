@@ -1,3 +1,4 @@
+
 package com.campus.reservation.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -45,6 +46,7 @@ public class User {
 
     public enum Role {
         STUDENT,
+        FACULTY,
         ADMIN
     }
 

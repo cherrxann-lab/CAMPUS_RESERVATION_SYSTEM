@@ -1,3 +1,4 @@
+
 package com.campus.reservation.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +59,7 @@ class ReservationServiceTest {
         student.setFullName("Ana Cruz");
         student.setEmail("ana@campus.edu");
         student.setPassword("$2a$10$not-a-real-hash");
+        student.setRole(User.Role.FACULTY);
 
         facility = new Facility();
         ReflectionTestUtils.setField(facility, "id", FACILITY_ID);
@@ -97,6 +99,8 @@ class ReservationServiceTest {
         LocalDateTime end = start.plusHours(2);
 
         givenUserAndFacility();
+        when(reservationRepository.countActiveReservationsByUserId(STUDENT_ID))
+                .thenReturn(0L);
         when(reservationRepository.findConflicts(FACILITY_ID, start, end))
                 .thenReturn(List.of());
         givenSaveReturnsArgument();
@@ -119,6 +123,8 @@ class ReservationServiceTest {
         LocalDateTime end = start.plusHours(2);
 
         givenUserAndFacility();
+        when(reservationRepository.countActiveReservationsByUserId(STUDENT_ID))
+                .thenReturn(0L);
         when(reservationRepository.findConflicts(FACILITY_ID, start, end))
                 .thenReturn(List.of(
                         existingReservation(start.plusMinutes(30), end.plusHours(1))));
@@ -155,19 +161,14 @@ class ReservationServiceTest {
         verifyNoInteractions(reservationRepository, facilityRepository);
     }
 
-    /**
-     * The conflict query is half-open (existing.endTime > new.start,
-     * existing.startTime < new.end), so a booking that begins exactly when the
-     * previous one ends is not a conflict. The repository test proves the query
-     * itself; this proves the service relies on it rather than on an inclusive
-     * check of its own.
-     */
     @Test
     void allowsBackToBackSlotWhenNoConflictIsReported() {
         LocalDateTime start = futureStart();
         LocalDateTime end = start.plusHours(1);
 
         givenUserAndFacility();
+        when(reservationRepository.countActiveReservationsByUserId(STUDENT_ID))
+                .thenReturn(0L);
         when(reservationRepository.findConflicts(FACILITY_ID, start, end))
                 .thenReturn(List.of());
         givenSaveReturnsArgument();
@@ -186,6 +187,8 @@ class ReservationServiceTest {
         LocalDateTime start = futureStart();
 
         givenUserAndFacility();
+        when(reservationRepository.countActiveReservationsByUserId(STUDENT_ID))
+                .thenReturn(0L);
 
         assertThatThrownBy(() -> reservationService.createReservation(
                 STUDENT_ID, FACILITY_ID, start, start.plusHours(1), "Group study"))
@@ -201,12 +204,15 @@ class ReservationServiceTest {
         Reservation reservation = existingReservation(start, start.plusHours(1));
         ReflectionTestUtils.setField(reservation, "id", 42L);
 
+        when(userRepository.findById(STUDENT_ID)).thenReturn(Optional.of(student));
         when(reservationRepository.findById(42L)).thenReturn(Optional.of(reservation));
         givenSaveReturnsArgument();
 
-        Reservation cancelled = reservationService.cancel(42L, STUDENT_ID);
+        Reservation cancelled = reservationService.cancel(
+                42L, STUDENT_ID, "Schedule changed");
 
         assertThat(cancelled.getStatus()).isEqualTo(Reservation.Status.CANCELLED);
+        assertThat(cancelled.getCancellationReason()).isEqualTo("Schedule changed");
         verify(reservationRepository).save(reservation);
     }
 
@@ -217,11 +223,15 @@ class ReservationServiceTest {
         reservation.setStatus(Reservation.Status.APPROVED);
         ReflectionTestUtils.setField(reservation, "id", 43L);
 
+        when(userRepository.findById(STUDENT_ID)).thenReturn(Optional.of(student));
         when(reservationRepository.findById(43L)).thenReturn(Optional.of(reservation));
         givenSaveReturnsArgument();
 
-        assertThat(reservationService.cancel(43L, STUDENT_ID).getStatus())
-                .isEqualTo(Reservation.Status.CANCELLED);
+        Reservation cancelled = reservationService.cancel(
+                43L, STUDENT_ID, "Schedule changed");
+
+        assertThat(cancelled.getStatus()).isEqualTo(Reservation.Status.CANCELLED);
+        assertThat(cancelled.getCancellationReason()).isEqualTo("Schedule changed");
     }
 
     @Test
@@ -230,9 +240,14 @@ class ReservationServiceTest {
         Reservation reservation = existingReservation(start, start.plusHours(1));
         ReflectionTestUtils.setField(reservation, "id", 44L);
 
+        User otherFaculty = new User();
+        otherFaculty.setRole(User.Role.FACULTY);
+
+        when(userRepository.findById(99L)).thenReturn(Optional.of(otherFaculty));
         when(reservationRepository.findById(44L)).thenReturn(Optional.of(reservation));
 
-        assertThatThrownBy(() -> reservationService.cancel(44L, 99L))
+        assertThatThrownBy(() -> reservationService.cancel(
+                44L, 99L, "Schedule changed"))
                 .isInstanceOf(ForbiddenException.class)
                 .hasMessageContaining("only cancel your own");
 

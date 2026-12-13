@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Campus Reservation System</title>
 
-    <!-- Connect CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -25,6 +25,7 @@
 
         <div class="nav-auth" id="navAuth">
             <a href="#account" class="btn btn-small" id="navLoginLink">Log in</a>
+
             <div class="nav-user-box" id="navUserBox" hidden>
                 <span class="nav-user" id="navUserName"></span>
                 <button type="button" class="btn btn-small btn-ghost" id="navLogoutButton">
@@ -34,8 +35,9 @@
         </div>
     </header>
 
-    <!-- Home Section -->
     <main>
+
+        <!-- Home Section -->
         <section id="home" class="hero">
             <div class="hero-content">
                 <p class="subtitle">YOUR CAMPUS, YOUR SPACE</p>
@@ -89,6 +91,8 @@
             </p>
 
             <div class="auth-grid" id="authPanels">
+
+                <!-- Login Form -->
                 <form id="loginForm" class="auth-card" novalidate>
                     <h3>Log in</h3>
 
@@ -123,6 +127,7 @@
                     <p id="loginMessage" class="form-message" aria-live="polite"></p>
                 </form>
 
+                <!-- Student Registration Form -->
                 <form id="registerForm" class="auth-card" novalidate>
                     <h3>Create a student account</h3>
 
@@ -171,6 +176,7 @@
                 </form>
             </div>
 
+            <!-- Signed In Information -->
             <div class="signed-in-card" id="signedInCard" hidden>
                 <p>
                     Signed in as <strong id="signedInName"></strong>
@@ -275,6 +281,57 @@
             <div id="adminReservations" class="table-wrap"></div>
             <p id="adminMessage" class="form-message" aria-live="polite"></p>
 
+            <!-- Faculty Account Management -->
+            <h2 class="admin-subheading">Faculty Account Management</h2>
+            <p class="section-description">
+                Create faculty accounts. Only administrators can assign the faculty role.
+            </p>
+
+            <form id="facultyForm" class="facility-form" novalidate>
+
+                <div class="form-group">
+                    <label for="facultyName">Full Name</label>
+                    <input
+                        type="text"
+                        id="facultyName"
+                        name="facultyName"
+                        placeholder="Enter faculty full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="facultyEmail">School Email</label>
+                    <input
+                        type="email"
+                        id="facultyEmail"
+                        name="facultyEmail"
+                        placeholder="faculty@campus.edu"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="facultyPassword">Temporary Password</label>
+                    <input
+                        type="password"
+                        id="facultyPassword"
+                        name="facultyPassword"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        maxlength="72"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn submit-btn" id="facultyButton">
+                    Create Faculty Account
+                </button>
+
+                <p id="facultyMessage" class="form-message" aria-live="polite"></p>
+            </form>
+
+            <!-- Facility Management -->
             <h2 class="admin-subheading">Facility Management</h2>
             <p class="section-description">
                 Add a facility, change its availability, or remove it.
@@ -331,7 +388,6 @@
         <p>© 2026 CampusReserve | Campus Reservation System</p>
     </footer>
 
-    <!-- Connect JavaScript -->
     <script src="js/script.js"></script>
 </body>
 </html>

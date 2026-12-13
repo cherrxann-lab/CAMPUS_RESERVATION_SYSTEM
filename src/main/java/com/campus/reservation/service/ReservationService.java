@@ -1,5 +1,7 @@
+
 package com.campus.reservation.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -18,6 +20,11 @@ import com.campus.reservation.repository.UserRepository;
 
 @Service
 public class ReservationService {
+
+    private static final int MAX_ACTIVE_RESERVATIONS = 3;
+    private static final int MAX_ADVANCE_DAYS = 30;
+    private static final int MAX_RESERVATION_HOURS = 4;
+    private static final int MAX_REASON_LENGTH = 1000;
 
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
@@ -40,15 +47,29 @@ public class ReservationService {
             LocalDateTime endTime,
             String purpose) {
 
+        LocalDateTime now = LocalDateTime.now();
+
         if (startTime == null || endTime == null
                 || !endTime.isAfter(startTime)) {
             throw new IllegalArgumentException(
                     "End time must be after start time.");
         }
 
-        if (!startTime.isAfter(LocalDateTime.now())) {
+        if (!startTime.isAfter(now)) {
             throw new IllegalArgumentException(
                     "Reservation start time must be in the future.");
+        }
+
+        if (startTime.isAfter(now.plusDays(MAX_ADVANCE_DAYS))) {
+            throw new IllegalArgumentException(
+                    "Reservations can only be made up to 30 days in advance.");
+        }
+
+        Duration duration = Duration.between(startTime, endTime);
+
+        if (duration.compareTo(Duration.ofHours(MAX_RESERVATION_HOURS)) > 0) {
+            throw new IllegalArgumentException(
+                    "A reservation cannot exceed 4 hours.");
         }
 
         if (purpose == null || purpose.isBlank()) {
@@ -60,8 +81,20 @@ public class ReservationService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User", "id", userId));
 
-        // Row lock: serializes concurrent bookings for the same facility so the
-        // conflict check below cannot be raced by another request.
+        if (user.getRole() != User.Role.FACULTY) {
+            throw new ForbiddenException(
+                    "Only faculty members can create reservations.");
+        }
+
+        long activeReservations =
+                reservationRepository.countActiveReservationsByUserId(userId);
+
+        if (activeReservations >= MAX_ACTIVE_RESERVATIONS) {
+            throw new IllegalArgumentException(
+                    "You can only have 3 active reservations at a time.");
+        }
+
+        // Lock the facility before checking for overlapping reservations.
         Facility facility = facilityRepository.findByIdForUpdate(facilityId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Facility", "id", facilityId));
@@ -85,13 +118,13 @@ public class ReservationService {
         reservation.setFacility(facility);
         reservation.setStartTime(startTime);
         reservation.setEndTime(endTime);
-        reservation.setPurpose(purpose);
+        reservation.setPurpose(purpose.trim());
         reservation.setStatus(Reservation.Status.PENDING);
 
         return reservationRepository.save(reservation);
     }
 
-    /** Callers must already be authorized as ADMIN (see SecurityConfig). */
+    /** Only ADMIN can approve reservations through the secured controller. */
     @Transactional
     public Reservation approveReservation(Long reservationId) {
 
@@ -104,7 +137,6 @@ public class ReservationService {
                     "Only pending reservations can be approved.");
         }
 
-        // Lock the facility row before re-checking conflicts.
         Facility facility = facilityRepository.findByIdForUpdate(
                 reservation.getFacility().getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -132,7 +164,7 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    /** Callers must already be authorized as ADMIN (see SecurityConfig). */
+    /** Only ADMIN can reject reservations through the secured controller. */
     @Transactional
     public Reservation rejectReservation(
             Long reservationId,
@@ -152,6 +184,11 @@ public class ReservationService {
                     "Please provide a reason for rejection.");
         }
 
+        if (reason.trim().length() > MAX_REASON_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Rejection reason must be 1000 characters or fewer.");
+        }
+
         reservation.setStatus(Reservation.Status.REJECTED);
         reservation.setDecisionReason(reason.trim());
 
@@ -159,7 +196,31 @@ public class ReservationService {
     }
 
     @Transactional
-    public Reservation cancel(Long reservationId, Long userId) {
+    public Reservation cancel(
+            Long reservationId,
+            Long userId,
+            String reason) {
+
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A cancellation reason is required.");
+        }
+
+        String trimmedReason = reason.trim();
+
+        if (trimmedReason.length() > MAX_REASON_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Cancellation reason must be 1000 characters or fewer.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User", "id", userId));
+
+        if (user.getRole() != User.Role.FACULTY) {
+            throw new ForbiddenException(
+                    "Only faculty members can cancel reservations.");
+        }
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -182,6 +243,7 @@ public class ReservationService {
         }
 
         reservation.setStatus(Reservation.Status.CANCELLED);
+        reservation.setCancellationReason(trimmedReason);
 
         return reservationRepository.save(reservation);
     }

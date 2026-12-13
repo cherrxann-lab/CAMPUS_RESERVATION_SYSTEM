@@ -1,3 +1,4 @@
+
 package com.campus.reservation.controller;
 
 import java.util.List;
@@ -28,9 +29,18 @@ public class FacilityController {
         this.facilityService = facilityService;
     }
 
+    // All facilities, including unavailable ones.
+    // Access should be restricted to ADMIN.
     @GetMapping
     public List<Facility> getAllFacilities() {
         return facilityService.getAllFacilities();
+    }
+
+    // Available facilities only.
+    // Accessible to authenticated users.
+    @GetMapping("/available")
+    public List<Facility> getAvailableFacilities() {
+        return facilityService.getAvailableFacilities();
     }
 
     @GetMapping("/{id}")

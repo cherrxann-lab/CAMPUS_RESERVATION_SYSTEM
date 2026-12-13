@@ -1,3 +1,4 @@
+
 package com.campus.reservation.dto;
 
 import java.time.LocalDateTime;
@@ -5,6 +6,7 @@ import java.time.LocalDateTime;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class ReservationRequestDTO {
 
@@ -20,6 +22,7 @@ public class ReservationRequestDTO {
     private LocalDateTime endTime;
 
     @NotBlank(message = "Purpose is required")
+    @Size(max = 1000, message = "Purpose must be 1000 characters or fewer")
     private String purpose;
 
     public Long getFacilityId() {

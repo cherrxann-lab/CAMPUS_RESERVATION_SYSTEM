@@ -1,5 +1,7 @@
+
 package com.campus.reservation.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,8 +16,13 @@ import jakarta.persistence.LockModeType;
 public interface FacilityRepository extends JpaRepository<Facility, Long> {
 
     /**
-     * Loads a facility while holding a row lock, so two concurrent requests for
-     * the same facility cannot both pass the conflict check.
+     * Loads only facilities currently marked as available.
+     */
+    List<Facility> findByAvailableTrue();
+
+    /**
+     * Loads a facility while holding a row lock, so two concurrent requests
+     * for the same facility cannot both pass the conflict check.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Facility f WHERE f.id = :id")

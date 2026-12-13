@@ -62,9 +62,15 @@ public class Reservation {
     @Column(nullable = false)
     private Status status = Status.PENDING;
 
+    // Reason provided by admin or authorized personnel when rejecting.
     @Column(length = 1000)
     @Size(max = 1000, message = "Decision reason must be 1000 characters or fewer")
     private String decisionReason;
+
+    // Required when faculty cancels their own reservation.
+    @Column(length = 1000)
+    @Size(max = 1000, message = "Cancellation reason must be 1000 characters or fewer")
+    private String cancellationReason;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -135,6 +141,14 @@ public class Reservation {
 
     public void setDecisionReason(String decisionReason) {
         this.decisionReason = decisionReason;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 
     public LocalDateTime getCreatedAt() {
