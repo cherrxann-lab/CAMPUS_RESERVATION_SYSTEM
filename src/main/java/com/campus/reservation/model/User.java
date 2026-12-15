@@ -34,8 +34,9 @@ public class User {
     // Accepted on input, never included in a response.
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @NotBlank(message = "Password is required")
-    @Column(nullable = false)
-    @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
+    @Column(nullable = false, length = 255)
+    @Size(min = 8, max = 72,
+          message = "Password must be between 8 and 72 characters")
     private String password;
 
     @NotNull(message = "User role is required")
