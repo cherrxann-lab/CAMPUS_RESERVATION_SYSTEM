@@ -23,6 +23,10 @@
 </head>
 <body>
 
+    <div id="maintenanceBanner" class="maintenance-banner" hidden>
+        The system is under maintenance. Some features may be unavailable.
+    </div>
+
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="logo">CampusReserve</div>
@@ -387,11 +391,6 @@
 
         <!-- Notifications Section -->
         <section id="notifications" class="section notifications-section" hidden>
-            <p class="subtitle">UPDATES</p>
-            <h2>Notifications</h2>
-            <p class="section-description">
-                Updates about your reservations.
-            </p>
             <div id="notificationsList" class="reservation-list"></div>
         </section>
 
@@ -635,6 +634,27 @@
                     <div class="form-group">
                         <label for="maxHours">Max reservation hours</label>
                         <input type="number" id="maxHours" value="4" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceMode">Maintenance mode</label>
+                        <select id="maintenanceMode">
+                            <option value="false">Off</option>
+                            <option value="true">On</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="defaultTheme">Default theme</label>
+                        <select id="defaultTheme">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="enableNotifications">Enable notifications</label>
+                        <select id="enableNotifications">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
                     </div>
                     <button type="submit" class="btn submit-btn" id="saveSettings">Save Settings</button>
                     <p id="settingsMessage" class="form-message" aria-live="polite"></p>
