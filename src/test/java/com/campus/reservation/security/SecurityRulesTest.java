@@ -1,3 +1,4 @@
+
 package com.campus.reservation.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +66,7 @@ class SecurityRulesTest {
 
     private User student;
     private User otherStudent;
+    private User faculty;
     private User admin;
     private Facility facility;
 
@@ -72,6 +74,7 @@ class SecurityRulesTest {
     void setUp() {
         student = createUser("Ana Cruz", "ana@campus.test", User.Role.STUDENT);
         otherStudent = createUser("Ben Reyes", "ben@campus.test", User.Role.STUDENT);
+        faculty = createUser("Faculty User", "faculty@campus.test", User.Role.FACULTY);
         admin = createUser("Admin User", "admin@campus.test", User.Role.ADMIN);
 
         facility = new Facility();
@@ -204,7 +207,8 @@ class SecurityRulesTest {
                 .cookie(csrf)
                 .header("X-XSRF-TOKEN", csrf.getValue()))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("You can only cancel your own reservations."));
+                .andExpect(jsonPath("$.error")
+                        .value("You do not have permission to perform this action."));
     }
 
     @Test
@@ -216,9 +220,11 @@ class SecurityRulesTest {
                 .andExpect(status().isForbidden());
     }
 
+    // --- faculty rules -------------------------------------------------------
+
     @Test
-    void bookingIsAttributedToTheSignedInStudent() throws Exception {
-        MockHttpSession session = login(student.getEmail());
+    void bookingIsAttributedToTheSignedInFaculty() throws Exception {
+        MockHttpSession session = login(faculty.getEmail());
         Cookie csrf = csrfCookie();
 
         mockMvc.perform(post("/api/reservations")
@@ -228,13 +234,13 @@ class SecurityRulesTest {
                 .contentType("application/json")
                 .content(bookingBody()))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.userId").value(student.getId()))
+                .andExpect(jsonPath("$.userId").value(faculty.getId()))
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
     @Test
     void overlappingBookingGets409() throws Exception {
-        MockHttpSession session = login(student.getEmail());
+        MockHttpSession session = login(faculty.getEmail());
         Cookie csrf = csrfCookie();
 
         mockMvc.perform(post("/api/reservations")
@@ -263,7 +269,7 @@ class SecurityRulesTest {
 
         mockMvc.perform(get("/api/users").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[0].email").isNotEmpty())
                 .andExpect(jsonPath("$[0].password").doesNotExist());
 
@@ -354,7 +360,10 @@ class SecurityRulesTest {
 
     @Test
     void unknownPublicPathReturns404JsonInsteadOf500() throws Exception {
-        mockMvc.perform(get("/api/facilities/9999/availability"))
+        MockHttpSession session = login(admin.getEmail());
+
+        mockMvc.perform(get("/api/facilities/9999/availability")
+                .session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").isNotEmpty());
     }

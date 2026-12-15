@@ -1,3 +1,4 @@
+
 package com.campus.reservation.service;
 
 import java.util.List;
@@ -24,8 +25,19 @@ public class FacilityService {
         this.equipmentRepository = equipmentRepository;
     }
 
+    /**
+     * Returns all facilities, including unavailable ones.
+     * Intended for administrative management.
+     */
     public List<Facility> getAllFacilities() {
         return facilityRepository.findAll();
+    }
+
+    /**
+     * Returns only facilities marked as available.
+     */
+    public List<Facility> getAvailableFacilities() {
+        return facilityRepository.findByAvailableTrue();
     }
 
     public Facility getFacilityById(Long id) {

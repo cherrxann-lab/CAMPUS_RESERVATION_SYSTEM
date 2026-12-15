@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import com.campus.reservation.model.Reservation;
 
 public class ReservationResponseDTO {
+
     private Long id;
     private Long facilityId;
     private String facilityName;
@@ -17,8 +18,10 @@ public class ReservationResponseDTO {
     private Reservation.Status status;
     private LocalDateTime createdAt;
     private String decisionReason;
+    private String cancellationReason;
 
     // Getters and Setters
+
     public Long getId() {
         return id;
     }
@@ -107,9 +110,19 @@ public class ReservationResponseDTO {
         this.decisionReason = decisionReason;
     }
 
-    // Static factory method to convert from entity
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
+    }
+
+    // Converts a Reservation entity into a response DTO.
     public static ReservationResponseDTO fromEntity(Reservation reservation) {
+
         ReservationResponseDTO dto = new ReservationResponseDTO();
+
         dto.setId(reservation.getId());
         dto.setFacilityId(reservation.getFacility().getId());
         dto.setFacilityName(reservation.getFacility().getName());
@@ -121,6 +134,8 @@ public class ReservationResponseDTO {
         dto.setStatus(reservation.getStatus());
         dto.setCreatedAt(reservation.getCreatedAt());
         dto.setDecisionReason(reservation.getDecisionReason());
+        dto.setCancellationReason(reservation.getCancellationReason());
+
         return dto;
     }
 }

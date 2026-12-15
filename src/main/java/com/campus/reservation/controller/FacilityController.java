@@ -1,3 +1,4 @@
+
 package com.campus.reservation.controller;
 
 import java.time.LocalDate;
@@ -38,6 +39,8 @@ public class FacilityController {
         this.reservationService = reservationService;
     }
 
+    // All facilities, including unavailable ones.
+    // Access should be restricted to ADMIN.
     @GetMapping
     public List<Facility> getAllFacilities(
             @RequestParam(required = false) String type,
@@ -58,6 +61,13 @@ public class FacilityController {
                     .toList();
         }
         return result;
+    }
+
+    // Available facilities only.
+    // Accessible to authenticated users.
+    @GetMapping("/available")
+    public List<Facility> getAvailableFacilities() {
+        return facilityService.getAvailableFacilities();
     }
 
     @GetMapping("/{id}")

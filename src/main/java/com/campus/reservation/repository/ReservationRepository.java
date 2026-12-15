@@ -20,6 +20,20 @@ public interface ReservationRepository
 
     List<Reservation> findByFacilityId(Long facilityId);
 
+    // Counts pending and approved reservations belonging to one user.
+    @Query("""
+        SELECT COUNT(r) FROM Reservation r
+        WHERE r.user.id = :userId
+          AND r.status IN (
+              com.campus.reservation.model.Reservation.Status.PENDING,
+              com.campus.reservation.model.Reservation.Status.APPROVED
+          )
+        """)
+    long countActiveReservationsByUserId(
+            @Param("userId") Long userId
+    );
+
+    // Finds overlapping pending or approved reservations.
     @Query("""
         SELECT r FROM Reservation r
         WHERE r.facility.id = :facilityId
