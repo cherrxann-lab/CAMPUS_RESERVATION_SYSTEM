@@ -7,6 +7,8 @@
 
     <!-- Connect CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 
@@ -83,14 +85,11 @@
                 Explore campus buildings and locate available facilities.
             </p>
 
-            <div class="map-placeholder">
-                <div class="map-building">Main Building</div>
-                <div class="map-building">Computer Lab</div>
-                <div class="map-building">Library</div>
-                <div class="map-building">Gymnasium</div>
-                <div class="map-building">Canteen</div>
-                <p>Your interactive campus map will be developed here.</p>
-            </div>
+            <div id="campusMap" class="campus-map"></div>
+
+            <p class="muted">
+                Map data © OpenStreetMap contributors.
+            </p>
         </section>
 
         <!-- Account Section -->
