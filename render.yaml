@@ -1,14 +1,12 @@
 services:
   - type: web
     name: campus-reservation-system
-    runtime: java
-    buildCommand: mvn -DskipTests package
-    startCommand: java -jar target/*.jar
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: local
-      - key: JAVA_VERSION
-        value: "21"
       - key: DB_URL
         value: "jdbc:h2:mem:campus;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER"
       - key: DB_USER
