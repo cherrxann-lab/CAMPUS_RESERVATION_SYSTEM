@@ -622,6 +622,55 @@ body {
     font-size: 0.9rem;
 }
 
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid #d5dfd4;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.admin-tab {
+    padding: 8px 14px;
+    border: 1px solid #d5dfd4;
+    border-radius: 8px;
+    background: var(--white);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.admin-tab.active {
+    background: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+}
+
 .admin-table th,
 .admin-table td {
     padding: 12px 14px;

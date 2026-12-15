@@ -58,6 +58,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const adminSection = byId("admin");
     const adminLink = byId("adminLink");
+    const adminStats = byId("adminStats");
+    const adminTabs = byId("adminTabs");
+    const adminPanelOverview = byId("adminPanelOverview");
+    const adminPanelReservations = byId("adminPanelReservations");
+    const adminPanelFacilities = byId("adminPanelFacilities");
+    const adminPanelUsers = byId("adminPanelUsers");
+    const userMessage = byId("userMessage");
+    const adminUsers = byId("adminUsers");
+    const facultyForm = byId("facultyForm");
+    const facultyName = byId("facultyName");
+    const facultyEmail = byId("facultyEmail");
+    const facultyPassword = byId("facultyPassword");
+    const facultyButton = byId("facultyButton");
     const adminReservations = byId("adminReservations");
     const adminMessage = byId("adminMessage");
     const adminFacilities = byId("adminFacilities");
@@ -103,6 +116,26 @@ document.addEventListener("DOMContentLoaded", function () {
         filterBuilding.addEventListener("change", function () {
             populateRoomDropdown(filterBuilding.value);
         });
+
+        if (adminTabs) {
+            adminTabs.addEventListener("click", function (event) {
+                const button = event.target.closest(".admin-tab");
+                if (!button) return;
+                const tab = button.getAttribute("data-tab");
+                document.querySelectorAll(".admin-tab").forEach(function (b) {
+                    b.classList.toggle("active", b === button);
+                });
+                adminPanelOverview.hidden = tab !== "overview";
+                adminPanelReservations.hidden = tab !== "reservations";
+                adminPanelFacilities.hidden = tab !== "facilities";
+                adminPanelUsers.hidden = tab !== "users";
+                if (tab === "users") loadAdminUsers();
+            });
+        }
+
+        if (facultyForm) {
+            facultyForm.addEventListener("submit", handleCreateFaculty);
+        }
         notificationBell.addEventListener("click", function () {
             document.getElementById("my-reservations").scrollIntoView();
         });
@@ -276,11 +309,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 loadAdminReservations();
                 renderAdminFacilities();
                 loadAnalytics();
+                loadAdminStats();
+                loadAdminUsers();
             }
         } else {
             myReservationsList.replaceChildren();
             adminReservations.replaceChildren();
             adminFacilities.replaceChildren();
+            adminStats.replaceChildren();
+            adminUsers.replaceChildren();
         }
     }
 
@@ -897,6 +934,136 @@ document.addEventListener("DOMContentLoaded", function () {
             adminAnalytics.appendChild(pre);
         } catch (error) {
             adminAnalytics.replaceChildren();
+        }
+    }
+
+    async function loadAdminStats() {
+        adminStats.replaceChildren();
+        try {
+            const facilities = await apiJson("/api/facilities");
+            const reservations = await apiJson("/api/reservations");
+            const users = await apiJson("/api/users");
+            const pending = reservations.filter(function (r) { return r.status === "PENDING"; }).length;
+            const approved = reservations.filter(function (r) { return r.status === "APPROVED"; }).length;
+            const cards = [
+                { label: "Facilities", value: facilities.length },
+                { label: "Pending", value: pending },
+                { label: "Approved", value: approved },
+                { label: "Users", value: users.length }
+            ];
+            cards.forEach(function (c) {
+                const card = document.createElement("div");
+                card.className = "stat-card";
+                const value = document.createElement("div");
+                value.className = "stat-value";
+                value.textContent = c.value;
+                const label = document.createElement("div");
+                label.className = "stat-label";
+                label.textContent = c.label;
+                card.append(value, label);
+                adminStats.appendChild(card);
+            });
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    async function loadAdminUsers() {
+        adminUsers.replaceChildren();
+        try {
+            const users = await apiJson("/api/users");
+            if (users.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "muted";
+                empty.textContent = "No users.";
+                adminUsers.appendChild(empty);
+                return;
+            }
+            const table = document.createElement("table");
+            table.className = "admin-table";
+            const head = document.createElement("thead");
+            const headRow = document.createElement("tr");
+            ["Name", "Email", "Role", "Actions"].forEach(function (label) {
+                const th = document.createElement("th");
+                th.textContent = label;
+                headRow.appendChild(th);
+            });
+            head.appendChild(headRow);
+            table.appendChild(head);
+            const body = document.createElement("tbody");
+            users.forEach(function (u) {
+                const row = document.createElement("tr");
+                row.appendChild(cell(u.fullName));
+                row.appendChild(cell(u.email));
+                const roleCell = document.createElement("td");
+                const select = document.createElement("select");
+                ["STUDENT", "FACULTY", "ADMIN"].forEach(function (r) {
+                    const opt = document.createElement("option");
+                    opt.value = r;
+                    opt.textContent = r;
+                    if (u.role === r) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                select.addEventListener("change", async function () {
+                    try {
+                        await apiJson("/api/users/" + u.id + "/role", {
+                            method: "PUT",
+                            body: JSON.stringify({ role: select.value })
+                        });
+                        showMessage(userMessage, "Role updated.", true);
+                    } catch (error) {
+                        showMessage(userMessage, error.message, false);
+                    }
+                });
+                roleCell.appendChild(select);
+                row.appendChild(roleCell);
+                const actions = document.createElement("td");
+                const del = document.createElement("button");
+                del.type = "button";
+                del.className = "btn btn-small btn-danger";
+                del.textContent = "Delete";
+                del.addEventListener("click", async function () {
+                    if (!confirm("Delete " + u.email + "?")) return;
+                    try {
+                        await apiJson("/api/users/" + u.id, { method: "DELETE" });
+                        showMessage(userMessage, "User deleted.", true);
+                        await loadAdminUsers();
+                        await loadAdminStats();
+                    } catch (error) {
+                        showMessage(userMessage, error.message, false);
+                    }
+                });
+                actions.appendChild(del);
+                row.appendChild(actions);
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            adminUsers.appendChild(table);
+        } catch (error) {
+            showMessage(userMessage, error.message, false);
+        }
+    }
+
+    async function handleCreateFaculty(event) {
+        event.preventDefault();
+        setBusy(facultyButton, true, "Creating...", "Create Faculty Account");
+        try {
+            await apiJson("/api/users/faculty", {
+                method: "POST",
+                body: JSON.stringify({
+                    fullName: facultyName.value.trim(),
+                    email: facultyEmail.value.trim(),
+                    password: facultyPassword.value
+                })
+            });
+            showMessage(userMessage, "Faculty account created.", true);
+            facultyForm.reset();
+            await loadAdminUsers();
+            await loadAdminStats();
+        } catch (error) {
+            showMessage(userMessage, error.message, false);
+        } finally {
+            setBusy(facultyButton, false, "Creating...", "Create Faculty Account");
         }
     }
 

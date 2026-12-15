@@ -43,6 +43,12 @@ public class UserController {
         return UserResponseDTO.fromEntity(userService.findUserById(id));
     }
 
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+    }
+
     @PostMapping("/faculty")
     @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
     public UserResponseDTO createFacultyAccount(

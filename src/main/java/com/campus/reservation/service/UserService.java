@@ -72,4 +72,10 @@ public class UserService {
         user.setRole(role);
         return userRepository.save(user);
     }
+
+    @org.springframework.transaction.annotation.Transactional
+    public void deleteUser(Long id) {
+        User user = findUserById(id);
+        userRepository.delete(user);
+    }
 }

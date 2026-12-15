@@ -283,65 +283,107 @@
         <!-- Admin Section -->
         <section id="admin" class="section admin-section" hidden>
             <p class="subtitle">ADMINISTRATOR</p>
-            <h2>Reservation Requests</h2>
+            <h2>Admin Dashboard</h2>
             <p class="section-description">
-                Approve or reject pending requests.
+                Overview, reservations, facilities, and users.
             </p>
 
-            <div id="adminReservations" class="table-wrap"></div>
-            <p id="adminMessage" class="form-message" aria-live="polite"></p>
+            <div class="admin-stats" id="adminStats"></div>
 
-            <h3 class="admin-subheading">Usage Analytics</h3>
-            <div id="adminAnalytics" class="table-wrap"></div>
+            <div class="admin-tabs" id="adminTabs">
+                <button type="button" class="admin-tab active" data-tab="overview">Overview</button>
+                <button type="button" class="admin-tab" data-tab="reservations">Reservations</button>
+                <button type="button" class="admin-tab" data-tab="facilities">Facilities</button>
+                <button type="button" class="admin-tab" data-tab="users">Users</button>
+            </div>
 
-            <h2 class="admin-subheading">Facility Management</h2>
-            <p class="section-description">
-                Add a facility, change its availability, or remove it.
-            </p>
+            <div class="admin-panel" id="adminPanelOverview">
+                <h3 class="admin-subheading">Usage Analytics</h3>
+                <div id="adminAnalytics" class="table-wrap"></div>
+            </div>
 
-            <form id="facilityForm" class="facility-form" novalidate>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="facilityName">Name</label>
-                        <input type="text" id="facilityName" required>
+            <div class="admin-panel" id="adminPanelReservations">
+                <p id="adminMessage" class="form-message" aria-live="polite"></p>
+                <div id="adminReservations" class="table-wrap"></div>
+            </div>
+
+            <div class="admin-panel" id="adminPanelFacilities" hidden>
+                <p class="section-description">
+                    Add a facility, change its availability, or remove it.
+                </p>
+
+                <form id="facilityForm" class="facility-form" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="facilityName">Name</label>
+                            <input type="text" id="facilityName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="facilityType">Type</label>
+                            <input
+                                type="text"
+                                id="facilityType"
+                                placeholder="LABORATORY, GYMNASIUM, ..."
+                                required
+                            >
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="facilityType">Type</label>
-                        <input
-                            type="text"
-                            id="facilityType"
-                            placeholder="LABORATORY, GYMNASIUM, ..."
-                            required
-                        >
+                        <label for="facilityDescription">Description</label>
+                        <input type="text" id="facilityDescription" required>
                     </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="facilityDescription">Description</label>
-                    <input type="text" id="facilityDescription" required>
-                </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="facilityLocation">Location</label>
+                            <input type="text" id="facilityLocation" required>
+                        </div>
 
-                <div class="form-row">
+                        <div class="form-group">
+                            <label for="facilityCapacity">Capacity</label>
+                            <input type="number" id="facilityCapacity" min="1" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn submit-btn" id="facilityButton">
+                        Add Facility
+                    </button>
+
+                    <p id="facilityMessage" class="form-message" aria-live="polite"></p>
+                </form>
+
+                <div id="adminFacilities" class="facility-admin-list"></div>
+            </div>
+
+            <div class="admin-panel" id="adminPanelUsers" hidden>
+                <p id="userMessage" class="form-message" aria-live="polite"></p>
+
+                <h3 class="admin-subheading">Create Faculty Account</h3>
+                <form id="facultyForm" class="facility-form" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="facultyName">Full Name</label>
+                            <input type="text" id="facultyName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="facultyEmail">Email</label>
+                            <input type="email" id="facultyEmail" required>
+                        </div>
+                    </div>
                     <div class="form-group">
-                        <label for="facilityLocation">Location</label>
-                        <input type="text" id="facilityLocation" required>
+                        <label for="facultyPassword">Password</label>
+                        <input type="password" id="facultyPassword" required>
                     </div>
+                    <button type="submit" class="btn submit-btn" id="facultyButton">
+                        Create Faculty Account
+                    </button>
+                </form>
 
-                    <div class="form-group">
-                        <label for="facilityCapacity">Capacity</label>
-                        <input type="number" id="facilityCapacity" min="1" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn submit-btn" id="facilityButton">
-                    Add Facility
-                </button>
-
-                <p id="facilityMessage" class="form-message" aria-live="polite"></p>
-            </form>
-
-            <div id="adminFacilities" class="facility-admin-list"></div>
+                <h3 class="admin-subheading">User Management</h3>
+                <div id="adminUsers" class="table-wrap"></div>
+            </div>
         </section>
     </main>
 
