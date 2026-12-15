@@ -49,8 +49,8 @@ document.addEventListener("DOMContentLoaded", function () {
             search: "Search reports..."
         },
         calendar: {
-            title: "Calendar",
-            description: "View reservations by month.",
+            title: "My Calendar",
+            description: "View your reservations on a calendar.",
             search: "Search calendar..."
         },
         maintenance: {
