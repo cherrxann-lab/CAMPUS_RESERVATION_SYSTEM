@@ -68,6 +68,11 @@ public class Reservation {
     @Size(max = 1000, message = "Decision reason must be 1000 characters or fewer")
     private String decisionReason;
 
+    // Reason provided by the user when cancelling their own reservation.
+    @Column(length = 1000)
+    @Size(max = 1000, message = "Cancellation reason must be 1000 characters or fewer")
+    private String cancellationReason;
+
     // Check-in tracking.
     @Column(nullable = false)
     private boolean checkedIn = false;
@@ -155,6 +160,14 @@ public class Reservation {
 
     public void setDecisionReason(String decisionReason) {
         this.decisionReason = decisionReason;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 
     public LocalDateTime getCreatedAt() {

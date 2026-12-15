@@ -280,26 +280,9 @@ public class ReservationService {
             Long userId,
             String reason) {
 
-        if (reason == null || reason.isBlank()) {
-            throw new IllegalArgumentException(
-                    "A cancellation reason is required.");
-        }
-
-        String trimmedReason = reason.trim();
-
-        if (trimmedReason.length() > MAX_REASON_LENGTH) {
-            throw new IllegalArgumentException(
-                    "Cancellation reason must be 1000 characters or fewer.");
-        }
-
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User", "id", userId));
-
-        if (user.getRole() != User.Role.FACULTY) {
-            throw new ForbiddenException(
-                    "Only faculty members can cancel reservations.");
-        }
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -308,6 +291,11 @@ public class ReservationService {
         if (!reservation.getUser().getId().equals(userId)) {
             throw new ForbiddenException(
                     "You can only cancel your own reservations.");
+        }
+
+        if (user.getRole() != User.Role.FACULTY) {
+            throw new ForbiddenException(
+                    "Only faculty members can cancel reservations.");
         }
 
         if (!reservation.getStartTime().isAfter(LocalDateTime.now())) {
@@ -319,6 +307,18 @@ public class ReservationService {
                 && reservation.getStatus() != Reservation.Status.APPROVED) {
             throw new IllegalArgumentException(
                     "This reservation can no longer be cancelled.");
+        }
+
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A cancellation reason is required.");
+        }
+
+        String trimmedReason = reason.trim();
+
+        if (trimmedReason.length() > MAX_REASON_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Cancellation reason must be 1000 characters or fewer.");
         }
 
         reservation.setStatus(Reservation.Status.CANCELLED);

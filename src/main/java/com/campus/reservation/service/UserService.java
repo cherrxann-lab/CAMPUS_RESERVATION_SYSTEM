@@ -2,7 +2,9 @@ package com.campus.reservation.service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.campus.reservation.exception.ResourceNotFoundException;
 import com.campus.reservation.model.User;
@@ -12,9 +14,13 @@ import com.campus.reservation.repository.UserRepository;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public User findUserById(Long id) {
@@ -31,6 +37,26 @@ public class UserService {
 
     public List<User> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    @Transactional
+    public User createFacultyAccount(
+            String fullName,
+            String email,
+            String rawPassword) {
+
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new IllegalArgumentException(
+                    "An account with this email already exists.");
+        }
+
+        User faculty = new User();
+        faculty.setFullName(fullName.trim());
+        faculty.setEmail(email.trim().toLowerCase());
+        faculty.setPassword(passwordEncoder.encode(rawPassword));
+        faculty.setRole(User.Role.FACULTY);
+
+        return userRepository.save(faculty);
     }
 
     @org.springframework.transaction.annotation.Transactional

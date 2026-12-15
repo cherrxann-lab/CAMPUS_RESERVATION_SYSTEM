@@ -118,10 +118,16 @@ public class ReservationController {
     @PostMapping("/{id}/cancel")
     public ReservationResponseDTO cancelReservation(
             @PathVariable Long id,
-            @AuthenticationPrincipal UserPrincipal principal) {
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody(required = false) CancellationRequest request) {
+
+        String reason = (request == null) ? null : request.getReason();
 
         return ReservationResponseDTO.fromEntity(
-                reservationService.cancel(id, principal.getId()));
+                reservationService.cancel(
+                        id,
+                        principal.getId(),
+                        reason));
     }
 
     @PostMapping("/{id}/checkin")
@@ -192,6 +198,20 @@ public class ReservationController {
     public static class RejectionRequest {
 
         @NotBlank(message = "A rejection reason is required")
+        private String reason;
+
+        public String getReason() {
+            return reason;
+        }
+
+        public void setReason(String reason) {
+            this.reason = reason;
+        }
+    }
+
+    public static class CancellationRequest {
+
+        @NotBlank(message = "A cancellation reason is required")
         private String reason;
 
         public String getReason() {
