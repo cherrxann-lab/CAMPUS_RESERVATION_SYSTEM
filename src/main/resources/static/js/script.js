@@ -282,6 +282,10 @@ document.addEventListener("DOMContentLoaded", function () {
     async function handleLogin(event) {
         event.preventDefault();
 
+        if (loginButton.disabled) {
+            return;
+        }
+
         const email = loginEmail.value.trim();
         const password = loginPassword.value;
 
