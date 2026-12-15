@@ -7,4 +7,4 @@ RUN mvn -DskipTests package -U
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-CMD ["sh", "-c", "java -jar app.jar --server.port=${PORT:-8080}"]
+CMD ["sh", "-c", "java -Dspring.datasource.username=postgres.mdvprgluinzuxklbkwcq -jar app.jar --server.port=${PORT:-8080}"]
