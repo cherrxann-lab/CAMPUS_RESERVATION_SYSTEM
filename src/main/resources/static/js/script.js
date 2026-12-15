@@ -88,6 +88,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const adminFacilities = byId("adminFacilities");
     const adminAnalytics = byId("adminAnalytics");
     const notificationBell = byId("notificationBell");
+    const notifFab = byId("notifFab");
+    const notifFabBell = byId("notifFabBell");
+    const notifFabCount = byId("notifFabCount");
+    const notifWedge = byId("notifWedge");
+    const notifWedgeList = byId("notifWedgeList");
     const notificationCount = byId("notificationCount");
     const notificationsList = byId("notificationsList");
 
@@ -261,6 +266,22 @@ document.addEventListener("DOMContentLoaded", function () {
         if (themeToggle) {
             themeToggle.addEventListener("click", toggleTheme);
         }
+        if (notifFabBell) {
+            notifFabBell.addEventListener("click", function (event) {
+                event.stopPropagation();
+                if (!notifWedge) return;
+                const willShow = notifWedge.hidden;
+                notifWedge.hidden = !willShow;
+                if (willShow) {
+                    loadNotifications();
+                }
+            });
+        }
+        document.addEventListener("click", function (event) {
+            if (!notifWedge || notifWedge.hidden) return;
+            if (notifFab && notifFab.contains(event.target)) return;
+            notifWedge.hidden = true;
+        });
         if (profileForm) {
             profileForm.addEventListener("submit", handleUpdateProfile);
         }
@@ -439,6 +460,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         notificationBell.hidden = !user;
+        if (notifFab) notifFab.hidden = !user;
 
         adminSection.hidden = !isAdmin;
         adminLink.hidden = !isAdmin;
@@ -1112,7 +1134,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const list = await apiJson("/api/notifications");
             const count = await apiJson("/api/notifications/unread-count");
             notificationCount.textContent = count.count || 0;
+            if (notifFabCount) notifFabCount.textContent = count.count || 0;
             renderNotifications(list);
+            renderNotifWedge(list);
         } catch (error) {
             notificationsList.replaceChildren();
         }
@@ -1162,6 +1186,45 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             notificationsList.appendChild(item);
+        });
+    }
+
+    function renderNotifWedge(list) {
+        if (!notifWedgeList) return;
+        notifWedgeList.replaceChildren();
+        if (!list || list.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "No notifications yet.";
+            notifWedgeList.appendChild(empty);
+            return;
+        }
+        list.forEach(function (n) {
+            const item = document.createElement("article");
+            item.className = "reservation-item";
+            const msg = document.createElement("p");
+            msg.textContent = n.message;
+            const meta = document.createElement("p");
+            meta.className = "muted";
+            meta.textContent = n.type + " · " + formatDateTime(n.createdAt);
+            item.append(msg, meta);
+            if (!n.read) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-small";
+                btn.textContent = "Mark read";
+                btn.addEventListener("click", async function () {
+                    setBusy(btn, true, "Marking...", "Mark read");
+                    try {
+                        await apiJson("/api/notifications/" + n.id + "/read", { method: "POST" });
+                        await loadNotifications();
+                    } catch (error) {
+                        setBusy(btn, false, "Marking...", "Mark read");
+                    }
+                });
+                item.appendChild(btn);
+            }
+            notifWedgeList.appendChild(item);
         });
     }
 
