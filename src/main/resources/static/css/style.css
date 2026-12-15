@@ -67,7 +67,7 @@ body {
 
 /* ===== HOME / HERO SECTION ===== */
 .hero {
-    min-height: 570px;
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,7 +80,7 @@ body {
             rgba(10, 35, 25, 0.48)
         ),
         url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=85")
-        center / cover no-repeat;
+        center bottom / cover no-repeat;
 }
 
 .hero-content {
