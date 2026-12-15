@@ -32,12 +32,10 @@ public class DevDataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (facilityRepository.count() > 0) {
-            return;
-        }
-
         String hash = passwordEncoder.encode("Password123");
 
+        // Seed demo users independently of facilities so accounts are created
+        // even when rooms were seeded on a previous run.
         if (userRepository.findByEmail("admin@campus.edu").isEmpty()) {
             User admin = new User();
             admin.setFullName("System Administrator");
@@ -65,7 +63,11 @@ public class DevDataSeeder implements ApplicationRunner {
             userRepository.save(faculty);
         }
 
-        // Rooms requested for the campus.
+        // Seed rooms only when none exist yet.
+        if (facilityRepository.count() > 0) {
+            return;
+        }
+
         String[] varitaRooms = new String[25];
         for (int i = 0; i < 25; i++) {
             varitaRooms[i] = "Vb" + (101 + i);
