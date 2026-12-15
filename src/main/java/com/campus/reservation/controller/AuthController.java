@@ -8,6 +8,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,12 +36,15 @@ public class AuthController {
 
     private final AuthService authService;
     private final SecurityContextRepository securityContextRepository;
+    private final TokenBasedRememberMeServices rememberMeServices;
 
     public AuthController(
             AuthService authService,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            TokenBasedRememberMeServices rememberMeServices) {
         this.authService = authService;
         this.securityContextRepository = securityContextRepository;
+        this.rememberMeServices = rememberMeServices;
     }
 
     /**
@@ -85,6 +89,12 @@ public class AuthController {
 
         securityContextRepository.saveContext(context, httpRequest, httpResponse);
 
+        if (Boolean.TRUE.equals(request.getRememberMe())) {
+            rememberMeServices.loginSuccess(httpRequest, httpResponse, authentication);
+        } else {
+            rememberMeServices.loginFail(httpRequest, httpResponse);
+        }
+
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         return UserResponseDTO.of(
                 principal.getId(),
@@ -100,6 +110,7 @@ public class AuthController {
             HttpServletResponse response,
             Authentication authentication) {
 
+        rememberMeServices.logout(request, response, authentication);
         new SecurityContextLogoutHandler().logout(request, response, authentication);
     }
 

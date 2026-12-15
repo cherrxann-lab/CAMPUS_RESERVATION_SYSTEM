@@ -35,6 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const loginForm = byId("loginForm");
     const loginEmail = byId("loginEmail");
     const loginPassword = byId("loginPassword");
+    const loginRememberMe = byId("loginRememberMe");
     const loginButton = byId("loginButton");
     const loginMessage = byId("loginMessage");
 
@@ -170,6 +171,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
     reservationDate.min = localToday;
 
+    // Shared helpers for the admin dashboard module (js/admin.js).
+    window.CampusAdmin = {
+        state: state,
+        apiJson: apiJson,
+        ensureCsrfToken: ensureCsrfToken,
+        byId: byId,
+        showMessage: showMessage,
+        setBusy: setBusy,
+        formatDateTime: formatDateTime,
+        formatTime: formatTime,
+        cell: cell,
+        loadFacilities: loadFacilities,
+        loadNotifications: loadNotifications,
+        renderNotifWedge: renderNotifWedge,
+        loadMaintenance: loadMaintenance,
+        loadCalendar: loadCalendar,
+        loadAuditLog: loadAuditLog,
+        loadSettings: loadSettings,
+        loadSettingsFromDb: loadSettingsFromDb,
+        exportReservationsCsv: exportReservationsCsv,
+        initAdminMap: initAdminMap,
+        toggleTheme: toggleTheme
+    };
+
     start();
 
     async function start() {
@@ -255,7 +280,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.key === "Escape") closeAuthModal();
         });
         reservationForm.addEventListener("submit", handleReservation);
-        facilityForm.addEventListener("submit", handleFacilityCreate);
+        if (facilityForm) {
+            facilityForm.addEventListener("submit", handleFacilityCreate);
+        }
         applyFilters.addEventListener("click", async function () {
             applyFilters.disabled = true;
             try { await loadFacilities(true); }
@@ -277,88 +304,12 @@ document.addEventListener("DOMContentLoaded", function () {
             populateRoomDropdown(filterBuilding.value);
         });
 
-        if (adminTabs) {
-            adminTabs.addEventListener("click", function (event) {
-                const button = event.target.closest(".admin-tab");
-                if (!button) return;
-                const tab = button.getAttribute("data-tab");
-                document.querySelectorAll(".admin-tab").forEach(function (b) {
-                    b.classList.toggle("active", b === button);
-                });
-                adminPanelDashboard.hidden = tab !== "dashboard";
-                adminPanelReservations.hidden = tab !== "reservations";
-                adminPanelFacilities.hidden = tab !== "facilities";
-                adminPanelUsers.hidden = tab !== "users";
-                adminPanelCampusMap.hidden = tab !== "campusmap";
-                adminPanelReports.hidden = tab !== "reports";
-                adminPanelCalendar.hidden = tab !== "calendar";
-                adminPanelMaintenance.hidden = tab !== "maintenance";
-                adminPanelAudit.hidden = tab !== "audit";
-                adminPanelSettings.hidden = tab !== "settings";
-                const tabNames = { dashboard: "Dashboard", reservations: "Reservations", facilities: "Facilities", users: "Users", campusmap: "Campus Map", calendar: "Calendar", maintenance: "Maintenance", audit: "Audit Log", reports: "Reports", settings: "Settings" };
-                if (adminBreadcrumb) adminBreadcrumb.textContent = tabNames[tab] || tab;
-                if (tab === "users") loadAdminUsers();
-                if (tab === "dashboard") loadDashboard();
-                if (tab === "campusmap") initAdminMap();
-                if (tab === "calendar") loadCalendar();
-                if (tab === "maintenance") loadMaintenance();
-                if (tab === "audit") loadAuditLog();
-                if (tab === "reports") loadReports();
-                if (tab === "settings") { loadSettings(); loadSettingsFromDb(); }
-            });
-        }
-
-        if (facultyForm) {
-            facultyForm.addEventListener("submit", handleCreateFaculty);
-        }
         if (maintenanceForm) {
             maintenanceForm.addEventListener("submit", handleCreateMaintenance);
         }
         if (calPrev) calPrev.addEventListener("click", function () { calMonthOffset--; loadCalendar(); });
         if (calNext) calNext.addEventListener("click", function () { calMonthOffset++; loadCalendar(); });
         if (calStatusFilter) calStatusFilter.addEventListener("change", loadCalendar);
-        if (viewFullMap) {
-            viewFullMap.addEventListener("click", function () {
-                const btn = document.querySelector('.admin-tab[data-tab="campusmap"]');
-                if (btn) btn.click();
-            });
-        }
-        if (adminNotificationBell) {
-            adminNotificationBell.addEventListener("click", function () {
-                const target = byId("notifications");
-                if (target) target.scrollIntoView({ behavior: "smooth" });
-            });
-        }
-        function applyAdminTopbarFilters() {
-            if (adminPanelReservations && !adminPanelReservations.hidden) {
-                if (resSearch && adminSearch) resSearch.value = adminSearch.value;
-                if (resDateFilter && adminDateFilter) resDateFilter.value = adminDateFilter.value;
-                if (typeof loadAdminReservations === "function") loadAdminReservations();
-            } else if (adminPanelUsers && !adminPanelUsers.hidden) {
-                if (userSearch && adminSearch) userSearch.value = adminSearch.value;
-                if (typeof loadAdminUsers === "function") loadAdminUsers();
-            }
-        }
-        if (adminSearch) {
-            adminSearch.addEventListener("input", applyAdminTopbarFilters);
-            adminSearch.addEventListener("change", applyAdminTopbarFilters);
-        }
-        if (adminDateFilter) {
-            adminDateFilter.addEventListener("change", applyAdminTopbarFilters);
-        }
-        if (resApplyFilters) {
-            resApplyFilters.addEventListener("click", async function () {
-                resApplyFilters.disabled = true;
-                try { await loadAdminReservationsFiltered(); }
-                finally { resApplyFilters.disabled = false; }
-            });
-        }
-        if (userSearch) {
-            userSearch.addEventListener("input", function () { loadAdminUsers(); });
-        }
-        if (userRoleFilter) {
-            userRoleFilter.addEventListener("change", function () { loadAdminUsers(); });
-        }
         if (exportCsv) {
             exportCsv.addEventListener("click", async function () {
                 exportCsv.disabled = true;
@@ -370,6 +321,12 @@ document.addEventListener("DOMContentLoaded", function () {
             settingsForm.addEventListener("submit", handleSaveSettings);
         }
         notificationBell.addEventListener("click", function () {
+            if (state.user && state.user.role === "ADMIN"
+                    && window.CampusAdmin
+                    && typeof window.CampusAdmin.toggleHeaderNotifications === "function") {
+                window.CampusAdmin.toggleHeaderNotifications();
+                return;
+            }
             const target = byId("notifications") || byId("my-reservations");
             if (target) target.scrollIntoView({ behavior: "smooth" });
         });
@@ -530,6 +487,23 @@ document.addEventListener("DOMContentLoaded", function () {
         if (user) closeAuthModal();
         navUserBox.hidden = !user;
         navUserName.textContent = user ? user.fullName : "";
+        const navUserRole = byId("navUserRole");
+        const navUserAvatar = byId("navUserAvatar");
+        const roleLabels = {
+            STUDENT: "Student",
+            FACULTY: "Faculty",
+            STAFF: "Staff",
+            DEPARTMENT_COORDINATOR: "Department Coordinator",
+            ADMIN: "Administrator"
+        };
+        if (navUserRole) {
+            navUserRole.textContent = user ? (roleLabels[user.role] || user.role) : "";
+        }
+        if (navUserAvatar) {
+            navUserAvatar.textContent = user && user.fullName
+                ? user.fullName.trim().charAt(0).toUpperCase()
+                : "U";
+        }
 
         authPanels.hidden = Boolean(user);
         signedInCard.hidden = !user;
@@ -585,26 +559,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (user) {
             loadNotifications();
-
-            if (isAdmin) {
-                loadFacilities();
-                loadAdminReservations();
-                loadAnalytics();
-                loadAdminStats();
-                loadAdminUsers();
-                loadDashboard();
-                loadSettingsFromDb();
-                loadNotifications().then(function () {
-                    const c = byId("notificationCount");
-                    if (adminNotifCount && c) adminNotifCount.textContent = c.textContent;
-                });
-            }
         } else {
             myReservationsList.replaceChildren();
-            adminReservations.replaceChildren();
-            adminFacilities.replaceChildren();
-            adminStats.replaceChildren();
-            adminUsers.replaceChildren();
+            if (adminReservations) adminReservations.replaceChildren();
+            if (adminFacilities) adminFacilities.replaceChildren();
+            if (adminStats) adminStats.replaceChildren();
+            if (adminUsers) adminUsers.replaceChildren();
+        }
+
+        if (window.CampusAdmin && typeof window.CampusAdmin.onSessionChange === "function") {
+            window.CampusAdmin.onSessionChange(isAdmin);
         }
     }
 
@@ -685,7 +649,11 @@ document.addEventListener("DOMContentLoaded", function () {
             const user = await apiJson("/api/auth/login", {
                 method: "POST",
                 authenticationRequest: true,
-                body: JSON.stringify({ email: email, password: password })
+                body: JSON.stringify({
+                    email: email,
+                    password: password,
+                    rememberMe: Boolean(loginRememberMe && loginRememberMe.checked)
+                })
             });
 
             state.user = user;
@@ -770,7 +738,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleLogout() {
-        setBusy(navLogoutButton, true, "Logging out...", "Log out");
+        setBusy(navLogoutButton, true, "Logging out...", "Log Out");
         try {
             await apiJson("/api/auth/logout", { method: "POST" });
         } catch (error) {
@@ -865,8 +833,10 @@ document.addEventListener("DOMContentLoaded", function () {
             populateFacilityDropdown(facilities);
             if (!filtered) populateBuildingAndRoomDropdowns();
 
-            if (state.user && state.user.role === "ADMIN") {
-                renderAdminFacilities();
+            if (state.user && state.user.role === "ADMIN"
+                    && window.CampusAdmin
+                    && typeof window.CampusAdmin.refreshFacilityTable === "function") {
+                window.CampusAdmin.refreshFacilityTable();
             }
         } catch (error) {
             console.error("Facility loading error:", error);
@@ -1392,41 +1362,43 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderNotifWedge(list) {
-        if (!notifWedgeList) return;
-        notifWedgeList.replaceChildren();
-        if (!list || list.length === 0) {
-            const empty = document.createElement("p");
-            empty.className = "muted";
-            empty.textContent = "No notifications yet.";
-            notifWedgeList.appendChild(empty);
-            return;
-        }
-        list.forEach(function (n) {
-            const item = document.createElement("article");
-            item.className = "reservation-item";
-            const msg = document.createElement("p");
-            msg.textContent = n.message;
-            const meta = document.createElement("p");
-            meta.className = "muted";
-            meta.textContent = n.type + " · " + formatDateTime(n.createdAt);
-            item.append(msg, meta);
-            if (!n.read) {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "btn btn-small";
-                btn.textContent = "Mark read";
-                btn.addEventListener("click", async function () {
-                    setBusy(btn, true, "Marking...", "Mark read");
-                    try {
-                        await apiJson("/api/notifications/" + n.id + "/read", { method: "POST" });
-                        await loadNotifications();
-                    } catch (error) {
-                        setBusy(btn, false, "Marking...", "Mark read");
-                    }
-                });
-                item.appendChild(btn);
+        const containers = [notifWedgeList, byId("headerNotifList")].filter(Boolean);
+        containers.forEach(function (container) {
+            container.replaceChildren();
+            if (!list || list.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "muted";
+                empty.textContent = "No notifications yet.";
+                container.appendChild(empty);
+                return;
             }
-            notifWedgeList.appendChild(item);
+            list.forEach(function (n) {
+                const item = document.createElement("article");
+                item.className = "reservation-item";
+                const msg = document.createElement("p");
+                msg.textContent = n.message;
+                const meta = document.createElement("p");
+                meta.className = "muted";
+                meta.textContent = n.type + " · " + formatDateTime(n.createdAt);
+                item.append(msg, meta);
+                if (!n.read) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "btn btn-small";
+                    btn.textContent = "Mark read";
+                    btn.addEventListener("click", async function () {
+                        setBusy(btn, true, "Marking...", "Mark read");
+                        try {
+                            await apiJson("/api/notifications/" + n.id + "/read", { method: "POST" });
+                            await loadNotifications();
+                        } catch (error) {
+                            setBusy(btn, false, "Marking...", "Mark read");
+                        }
+                    });
+                    item.appendChild(btn);
+                }
+                container.appendChild(item);
+            });
         });
     }
 
@@ -2713,12 +2685,14 @@ document.addEventListener("DOMContentLoaded", function () {
         try { localStorage.setItem("campusTheme", next); } catch (e) {}
         applyTheme(next);
         // Re-render charts if admin dashboard is visible
-        if (state.user && state.user.role === "ADMIN") {
-            if (byId("adminPanelDashboard") && !byId("adminPanelDashboard").hidden) {
-                loadDashboard();
+        if (state.user && state.user.role === "ADMIN" && window.CampusAdmin) {
+            if (byId("adminPanelDashboard") && !byId("adminPanelDashboard").hidden
+                && typeof window.CampusAdmin.refreshDashboard === "function") {
+                window.CampusAdmin.refreshDashboard();
             }
-            if (byId("adminPanelReports") && !byId("adminPanelReports").hidden) {
-                loadReports();
+            if (byId("adminPanelReports") && !byId("adminPanelReports").hidden
+                && typeof window.CampusAdmin.refreshReports === "function") {
+                window.CampusAdmin.refreshReports();
             }
         }
     }

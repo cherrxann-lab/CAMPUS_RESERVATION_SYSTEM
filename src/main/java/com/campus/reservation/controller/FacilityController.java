@@ -136,6 +136,40 @@ public class FacilityController {
         return saved;
     }
 
+    @PutMapping("/{id}/availability")
+    public Facility setAvailability(
+            @PathVariable Long id,
+            @RequestBody Map<String, Boolean> body,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        boolean available = Boolean.TRUE.equals(body.get("available"));
+        Facility saved = facilityService.setAvailability(id, available);
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "UPDATE_FACILITY_AVAILABILITY", "Facility", id,
+                    available ? "Available" : "Unavailable");
+        } catch (Exception ignored) {
+        }
+        return saved;
+    }
+
+    @PutMapping("/{id}/archive")
+    public Facility setArchived(
+            @PathVariable Long id,
+            @RequestBody Map<String, Boolean> body,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        boolean archived = Boolean.TRUE.equals(body.get("archived"));
+        Facility saved = facilityService.setArchived(id, archived);
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    archived ? "ARCHIVE_FACILITY" : "RESTORE_FACILITY",
+                    "Facility", id, saved.getName());
+        } catch (Exception ignored) {
+        }
+        return saved;
+    }
+
     /** Link equipment to a facility. */
     @PutMapping("/{id}/equipment")
     public Facility setEquipment(

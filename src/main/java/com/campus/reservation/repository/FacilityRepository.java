@@ -18,7 +18,7 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
     /**
      * Loads only facilities currently marked as available.
      */
-    List<Facility> findByAvailableTrue();
+    List<Facility> findByAvailableTrueAndArchivedFalse();
 
     /**
      * Loads a facility while holding a row lock, so two concurrent requests
@@ -37,6 +37,7 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
           AND (:minCapacity IS NULL OR f.capacity >= :minCapacity)
           AND (:maxCapacity IS NULL OR f.capacity <= :maxCapacity)
           AND (:available IS NULL OR f.available = :available)
+          AND f.archived = false
         """)
     List<Facility> search(
             @Param("type") String type,

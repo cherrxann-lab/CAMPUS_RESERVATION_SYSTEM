@@ -1,5 +1,7 @@
 package com.campus.reservation.dto;
 
+import java.time.LocalDateTime;
+
 import com.campus.reservation.model.User;
 
 public class UserResponseDTO {
@@ -9,10 +11,12 @@ public class UserResponseDTO {
     private String email;
     private User.Role role;
     private boolean active = true;
+    private LocalDateTime createdAt;
 
     public static UserResponseDTO fromEntity(User user) {
         UserResponseDTO dto = of(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
         dto.setActive(user.isActive());
+        dto.setCreatedAt(user.getCreatedAt());
         return dto;
     }
 
@@ -67,5 +71,13 @@ public class UserResponseDTO {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

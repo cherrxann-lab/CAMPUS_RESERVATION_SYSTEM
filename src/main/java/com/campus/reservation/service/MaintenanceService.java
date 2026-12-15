@@ -47,11 +47,14 @@ public class MaintenanceService {
                             java.time.LocalDateTime endDate, String status) {
         Facility facility = facilityRepository.findById(facilityId)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility", "id", facilityId));
+        if (startDate == null || endDate == null || !endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException("Maintenance end time must be after the start time.");
+        }
         Maintenance m = new Maintenance();
         m.setFacility(facility);
         m.setDescription(description);
         if (priority != null) {
-            m.setPriority(Maintenance.Priority.valueOf(priority));
+            m.setPriority(parsePriority(priority));
         }
         if (assignedToId != null) {
             User u = userRepository.findById(assignedToId).orElse(null);
@@ -60,27 +63,34 @@ public class MaintenanceService {
         m.setStartDate(startDate);
         m.setEndDate(endDate);
         if (status != null) {
-            m.setStatus(Maintenance.Status.valueOf(status));
+            m.setStatus(parseStatus(status));
         }
-        if (m.getStatus() == Maintenance.Status.SCHEDULED
-                || m.getStatus() == Maintenance.Status.IN_PROGRESS) {
-            facility.setStatus("UNDER_MAINTENANCE");
-            facilityRepository.save(facility);
-        }
+        // Maintenance blocks only the affected time window through the
+        // conflict query. Do not mark the whole room unavailable.
         return maintenanceRepository.save(m);
     }
 
     @Transactional
     public Maintenance updateStatus(Long id, String status) {
         Maintenance m = getById(id);
-        m.setStatus(Maintenance.Status.valueOf(status));
-        if (m.getStatus() == Maintenance.Status.COMPLETED) {
-            Facility f = m.getFacility();
-            f.setStatus("AVAILABLE");
-            f.setAvailable(true);
-            facilityRepository.save(f);
-        }
+        m.setStatus(parseStatus(status));
         return maintenanceRepository.save(m);
+    }
+
+    private Maintenance.Status parseStatus(String status) {
+        try {
+            return Maintenance.Status.valueOf(status.trim().toUpperCase());
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Select a valid maintenance status.");
+        }
+    }
+
+    private Maintenance.Priority parsePriority(String priority) {
+        try {
+            return Maintenance.Priority.valueOf(priority.trim().toUpperCase());
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Select a valid maintenance priority.");
+        }
     }
 
     @Transactional
