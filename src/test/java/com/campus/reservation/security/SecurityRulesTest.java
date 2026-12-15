@@ -207,7 +207,7 @@ class SecurityRulesTest {
                 .cookie(csrf)
                 .header("X-XSRF-TOKEN", csrf.getValue()))
                                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("You can only cancel your own reservations."));
+                .andExpect(jsonPath("$.error").value("You do not have permission to perform this action."));
     }
 
     @Test

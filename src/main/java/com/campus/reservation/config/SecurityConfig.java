@@ -92,12 +92,12 @@ public class SecurityConfig {
                                 "/api/facilities/available")
                         .hasAnyRole("STUDENT", "FACULTY", "ADMIN")
 
-                        // Only ADMIN can view all facilities and individual details.
+                        // Any signed-in user can browse facilities.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/facilities",
                                 "/api/facilities/*")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("STUDENT", "FACULTY", "ADMIN")
 
                         // Only ADMIN can manage facilities.
                         .requestMatchers(HttpMethod.POST, "/api/facilities/**")

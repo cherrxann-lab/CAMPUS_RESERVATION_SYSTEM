@@ -52,6 +52,13 @@ public class DevDataSeeder implements ApplicationRunner {
         student.setRole(User.Role.STUDENT);
         userRepository.save(student);
 
+        User faculty = new User();
+        faculty.setFullName("Juan Dela Cruz");
+        faculty.setEmail("juan.delacruz@campus.edu");
+        faculty.setPassword(hash);
+        faculty.setRole(User.Role.FACULTY);
+        userRepository.save(faculty);
+
         String[][] facilities = {
             {"Computer Laboratory", "Laboratory for computer classes", "LABORATORY", "Building A, Room 101", "40"},
             {"Conference Room", "Room for meetings", "CONFERENCE_ROOM", "Administration Building, Room 201", "20"},
