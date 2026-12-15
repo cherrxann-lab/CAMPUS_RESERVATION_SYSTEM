@@ -12,6 +12,7 @@ public class ReservationResponseDTO {
     private String facilityName;
     private Long userId;
     private String userName;
+    private String userEmail;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String purpose;
@@ -19,6 +20,10 @@ public class ReservationResponseDTO {
     private LocalDateTime createdAt;
     private String decisionReason;
     private String cancellationReason;
+    private Integer attendees;
+    private String changeRequest;
+    private java.time.LocalDateTime checkedInAt;
+    private java.time.LocalDateTime checkedOutAt;
 
     // Getters and Setters
 
@@ -61,6 +66,9 @@ public class ReservationResponseDTO {
     public void setUserName(String userName) {
         this.userName = userName;
     }
+
+    public String getUserEmail() { return userEmail; }
+    public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
 
     public LocalDateTime getStartTime() {
         return startTime;
@@ -118,6 +126,18 @@ public class ReservationResponseDTO {
         this.cancellationReason = cancellationReason;
     }
 
+    public Integer getAttendees() { return attendees; }
+    public void setAttendees(Integer attendees) { this.attendees = attendees; }
+
+    public String getChangeRequest() { return changeRequest; }
+    public void setChangeRequest(String changeRequest) { this.changeRequest = changeRequest; }
+
+    public java.time.LocalDateTime getCheckedInAt() { return checkedInAt; }
+    public void setCheckedInAt(java.time.LocalDateTime checkedInAt) { this.checkedInAt = checkedInAt; }
+
+    public java.time.LocalDateTime getCheckedOutAt() { return checkedOutAt; }
+    public void setCheckedOutAt(java.time.LocalDateTime checkedOutAt) { this.checkedOutAt = checkedOutAt; }
+
     // Converts a Reservation entity into a response DTO.
     public static ReservationResponseDTO fromEntity(Reservation reservation) {
 
@@ -128,6 +148,7 @@ public class ReservationResponseDTO {
         dto.setFacilityName(reservation.getFacility().getName());
         dto.setUserId(reservation.getUser().getId());
         dto.setUserName(reservation.getUser().getFullName());
+        dto.setUserEmail(reservation.getUser().getEmail());
         dto.setStartTime(reservation.getStartTime());
         dto.setEndTime(reservation.getEndTime());
         dto.setPurpose(reservation.getPurpose());
@@ -135,6 +156,10 @@ public class ReservationResponseDTO {
         dto.setCreatedAt(reservation.getCreatedAt());
         dto.setDecisionReason(reservation.getDecisionReason());
         dto.setCancellationReason(reservation.getCancellationReason());
+        dto.setAttendees(reservation.getAttendees());
+        dto.setChangeRequest(reservation.getChangeRequest());
+        dto.setCheckedInAt(reservation.getCheckedInAt());
+        dto.setCheckedOutAt(reservation.getCheckedOutAt());
 
         return dto;
     }

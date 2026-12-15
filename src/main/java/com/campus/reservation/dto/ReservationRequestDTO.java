@@ -25,6 +25,8 @@ public class ReservationRequestDTO {
     @Size(max = 1000, message = "Purpose must be 1000 characters or fewer")
     private String purpose;
 
+    private Integer attendees = 1;
+
     public Long getFacilityId() {
         return facilityId;
     }
@@ -55,5 +57,13 @@ public class ReservationRequestDTO {
 
     public void setPurpose(String purpose) {
         this.purpose = purpose;
+    }
+
+    public Integer getAttendees() {
+        return attendees;
+    }
+
+    public void setAttendees(Integer attendees) {
+        this.attendees = attendees;
     }
 }

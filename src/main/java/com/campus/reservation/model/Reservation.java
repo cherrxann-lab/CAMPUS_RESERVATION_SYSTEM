@@ -26,7 +26,9 @@ public class Reservation {
         APPROVED,
         REJECTED,
         CANCELLED,
+        CHANGES_REQUESTED,
         CHECKED_IN,
+        COMPLETED,
         NO_SHOW
     }
 
@@ -79,6 +81,18 @@ public class Reservation {
 
     @Column(name = "checked_in_at")
     private LocalDateTime checkedInAt;
+
+    @Column(name = "checked_out_at")
+    private LocalDateTime checkedOutAt;
+
+    @Column(name = "attendees")
+    private Integer attendees = 1;
+
+    @Column(name = "change_request", length = 1000)
+    private String changeRequest;
+
+    @Column(name = "admin_notes", length = 1000)
+    private String adminNotes;
 
     // Recurring booking support.
     @Size(max = 50, message = "Recurrence rule must be 50 characters or fewer")
@@ -192,6 +206,38 @@ public class Reservation {
 
     public void setCheckedInAt(LocalDateTime checkedInAt) {
         this.checkedInAt = checkedInAt;
+    }
+
+    public LocalDateTime getCheckedOutAt() {
+        return checkedOutAt;
+    }
+
+    public void setCheckedOutAt(LocalDateTime checkedOutAt) {
+        this.checkedOutAt = checkedOutAt;
+    }
+
+    public Integer getAttendees() {
+        return attendees;
+    }
+
+    public void setAttendees(Integer attendees) {
+        this.attendees = attendees;
+    }
+
+    public String getChangeRequest() {
+        return changeRequest;
+    }
+
+    public void setChangeRequest(String changeRequest) {
+        this.changeRequest = changeRequest;
+    }
+
+    public String getAdminNotes() {
+        return adminNotes;
+    }
+
+    public void setAdminNotes(String adminNotes) {
+        this.adminNotes = adminNotes;
     }
 
     public String getRecurrenceRule() {

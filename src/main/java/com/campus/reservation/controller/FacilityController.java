@@ -31,12 +31,15 @@ public class FacilityController {
 
     private final FacilityService facilityService;
     private final ReservationService reservationService;
+    private final com.campus.reservation.service.AuditLogService auditLogService;
 
     public FacilityController(
             FacilityService facilityService,
-            ReservationService reservationService) {
+            ReservationService reservationService,
+            com.campus.reservation.service.AuditLogService auditLogService) {
         this.facilityService = facilityService;
         this.reservationService = reservationService;
+        this.auditLogService = auditLogService;
     }
 
     // All facilities, including unavailable ones.
@@ -104,16 +107,33 @@ public class FacilityController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Facility addFacility(@Valid @RequestBody Facility facility) {
-        return facilityService.createFacility(facility);
+    public Facility addFacility(
+            @Valid @RequestBody Facility facility,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        Facility saved = facilityService.createFacility(facility);
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "CREATE_FACILITY", "Facility", saved.getId(), saved.getName());
+        } catch (Exception ignored) {
+        }
+        return saved;
     }
 
     @PutMapping("/{id}")
     public Facility updateFacility(
             @PathVariable Long id,
-            @Valid @RequestBody Facility updatedFacility) {
+            @Valid @RequestBody Facility updatedFacility,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
 
-        return facilityService.updateFacility(id, updatedFacility);
+        Facility saved = facilityService.updateFacility(id, updatedFacility);
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "UPDATE_FACILITY", "Facility", id, saved.getName());
+        } catch (Exception ignored) {
+        }
+        return saved;
     }
 
     /** Link equipment to a facility. */
@@ -127,7 +147,15 @@ public class FacilityController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteFacility(@PathVariable Long id) {
+    public void deleteFacility(
+            @PathVariable Long id,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
         facilityService.deleteFacility(id);
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "DELETE_FACILITY", "Facility", id, "Deleted");
+        } catch (Exception ignored) {
+        }
     }
 }

@@ -78,4 +78,11 @@ public class UserService {
         User user = findUserById(id);
         userRepository.delete(user);
     }
+
+    @org.springframework.transaction.annotation.Transactional
+    public User setActive(Long id, boolean active) {
+        User user = findUserById(id);
+        user.setActive(active);
+        return userRepository.save(user);
+    }
 }

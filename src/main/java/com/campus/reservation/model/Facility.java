@@ -58,6 +58,23 @@ public class Facility {
     @Size(max = 500, message = "Accessibility features must be 500 characters or fewer")
     private String accessibilityFeatures;
 
+    private String category;
+
+    @Size(max = 500, message = "Photo URL must be 500 characters or fewer")
+    private String photoUrl;
+
+    private String operatingHours;
+
+    private String bookingDays;
+
+    private Integer maxDurationMinutes;
+
+    private Integer minAdvanceMinutes;
+
+    private boolean archived = false;
+
+    private String status = "AVAILABLE";
+
     // Equipment available in this facility.
     @jakarta.persistence.ManyToMany(fetch = jakarta.persistence.FetchType.LAZY)
     @jakarta.persistence.JoinTable(
@@ -152,6 +169,30 @@ public class Facility {
     public void setAccessibilityFeatures(String accessibilityFeatures) {
         this.accessibilityFeatures = accessibilityFeatures;
     }
+
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
+
+    public String getPhotoUrl() { return photoUrl; }
+    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public String getOperatingHours() { return operatingHours; }
+    public void setOperatingHours(String operatingHours) { this.operatingHours = operatingHours; }
+
+    public String getBookingDays() { return bookingDays; }
+    public void setBookingDays(String bookingDays) { this.bookingDays = bookingDays; }
+
+    public Integer getMaxDurationMinutes() { return maxDurationMinutes; }
+    public void setMaxDurationMinutes(Integer maxDurationMinutes) { this.maxDurationMinutes = maxDurationMinutes; }
+
+    public Integer getMinAdvanceMinutes() { return minAdvanceMinutes; }
+    public void setMinAdvanceMinutes(Integer minAdvanceMinutes) { this.minAdvanceMinutes = minAdvanceMinutes; }
+
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
     public java.util.Set<Equipment> getEquipment() {
         return equipment;

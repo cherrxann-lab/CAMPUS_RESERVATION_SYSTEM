@@ -28,46 +28,202 @@
     </div>
 
     <!-- Navigation Bar -->
-    <header class="navbar">
-        <div class="logo">CampusReserve</div>
+    <header class="navbar" id="siteNavbar">
+        <a href="#home" class="logo" aria-label="CampusReserve home">
+            <span class="logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="34" height="34" fill="none">
+                    <path d="M16 4 3 10l13 6 13-6-13-6Z" fill="currentColor"/>
+                    <path d="M8 14v8c0 2 3.6 4 8 4s8-2 8-4v-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M29 11v8" stroke="#57E6A1" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="logo-text"><span class="logo-campus">Campus</span><span class="logo-reserve">Reserve</span></span>
+        </a>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#facilities">Facilities</a>
-            <a href="#map">Map View</a>
-            <a href="#reservation">Reservation</a>
-            <a href="#my-reservations" id="myReservationsLink" hidden>My Reservations</a>
-            <a href="#profile" id="profileLink" hidden>Profile</a>
-            <a href="#admin" id="adminLink" hidden>Admin</a>
+        <nav aria-label="Main navigation">
+            <a href="#home" class="nav-link active-link" data-nav="home">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>
+                <span>Home</span>
+            </a>
+            <a href="#facilities" class="nav-link" data-nav="facilities">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19"/><path d="M12 8h8v13"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>
+                <span>Facilities</span>
+            </a>
+            <a href="#reservation-guide" class="nav-link" data-nav="reservation-guide">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+                <span>Reservation Guide</span>
+            </a>
+            <a href="#about" class="nav-link" data-nav="about">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                <span>About</span>
+            </a>
+            <a href="#contact" class="nav-link" data-nav="contact">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <span>Contact</span>
+            </a>
+            <a href="#my-reservations" id="myReservationsLink" class="nav-link nav-account-link" hidden>My Reservations</a>
+            <a href="#profile" id="profileLink" class="nav-link nav-account-link" hidden>Profile</a>
+            <a href="#admin" id="adminLink" class="nav-link nav-account-link" hidden>Admin</a>
         </nav>
 
         <div class="nav-auth" id="navAuth">
-            <button type="button" class="btn btn-small btn-ghost" id="themeToggle" aria-label="Toggle dark mode">🌙 Dark</button>
-            <button type="button" class="btn btn-small btn-ghost" id="notificationBell" hidden>
-                Notifications <span id="notificationCount" class="badge">0</span>
+            <button type="button" class="nav-theme" id="themeToggle" aria-label="Toggle dark mode">
+                <span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-label">Dark</span>
             </button>
-            <a href="#account" class="btn btn-small" id="navLoginLink">Log in</a>
+            <button type="button" class="nav-notif" id="notificationBell" hidden>
+                <span class="notif-label">Notifications</span> <span id="notificationCount" class="badge">0</span>
+            </button>
+            <a href="#account" class="nav-signin" id="navLoginLink">Sign In</a>
+            <button type="button" class="nav-signup" id="navSignUpButton">Sign Up</button>
             <div class="nav-user-box" id="navUserBox" hidden>
                 <span class="nav-user" id="navUserName"></span>
-                <button type="button" class="btn btn-small btn-ghost" id="navLogoutButton">
+                <button type="button" class="nav-logout" id="navLogoutButton">
                     Log out
                 </button>
             </div>
         </div>
+
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteNavbar">
+            <span></span><span></span><span></span>
+        </button>
     </header>
 
     <!-- Home Section -->
     <main>
         <section id="home" class="hero">
             <div class="hero-content">
-                <p class="subtitle">YOUR CAMPUS, YOUR SPACE</p>
-                <h1>Find Your Perfect<br>Campus Space</h1>
-                <p>
-                    Easily explore campus facilities and reserve
-                    spaces for your academic activities.
+                <p class="hero-eyebrow">
+                    <span class="eyebrow-line" aria-hidden="true"></span>
+                    YOUR CAMPUS, YOUR SPACE
+                    <span class="eyebrow-line" aria-hidden="true"></span>
+                </p>
+                <h1>Find Your Perfect<br><span class="hero-accent">Campus Space</span></h1>
+                <p class="hero-description">
+                    Easily explore campus facilities and reserve spaces for your academic activities.
                 </p>
 
-                <a href="#reservation" class="btn">Make a Reservation</a>
+                <a href="#reservation" class="hero-cta" id="heroReserveButton">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+                    <span>Make a Reservation</span>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </a>
+            </div>
+
+            <div class="hero-features" aria-label="CampusReserve features">
+                <div class="hero-feature">
+                    <span class="hero-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+                    </span>
+                    <div class="hero-feature-text">
+                        <h2>Easy Booking</h2>
+                        <p>Reserve in just a few clicks</p>
+                    </div>
+                </div>
+                <div class="hero-feature">
+                    <span class="hero-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></svg>
+                    </span>
+                    <div class="hero-feature-text">
+                        <h2>Secure &amp; Reliable</h2>
+                        <p>Your data is safe with us</p>
+                    </div>
+                </div>
+                <div class="hero-feature">
+                    <span class="hero-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3v19"/><path d="M12 8h8v13"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>
+                    </span>
+                    <div class="hero-feature-text">
+                        <h2>Wide Selection</h2>
+                        <p>Classrooms, labs and more</p>
+                    </div>
+                </div>
+                <div class="hero-feature">
+                    <span class="hero-feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M20 19c0 2-2 3-5 3"/></svg>
+                    </span>
+                    <div class="hero-feature-text">
+                        <h2>24/7 Support</h2>
+                        <p>We're here to help</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-wave" aria-hidden="true">
+                <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+                    <path d="M0 90C240 150 420 40 720 80s480 70 720 10v70H0Z" fill="#0d3a29" opacity="0.85"/>
+                    <path d="M0 115c260 40 450-30 720 10s470 35 720-5v40H0Z" fill="#1a7a54" opacity="0.75"/>
+                    <path d="M0 140c260 20 470-25 720 5s470 15 720-5v20H0Z" fill="#57E6A1" opacity="0.65"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Campus Overview Section -->
+        <section id="overview" class="section">
+            <p class="subtitle">CAMPUS OVERVIEW</p>
+            <h2>Campus at a Glance</h2>
+            <p class="section-description">
+                Live counts from the campus facility database.
+            </p>
+            <div class="admin-stats" id="landingStats"></div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <p class="subtitle">ABOUT</p>
+            <h2>About CampusReserve</h2>
+            <p class="section-description">
+                CampusReserve helps students, faculty, and staff find and reserve
+                campus rooms. Browse facilities, check availability on the map,
+                and submit reservation requests for administrator approval.
+            </p>
+        </section>
+
+        <!-- Reservation Guide Section -->
+        <section id="reservation-guide" class="section guide-section">
+            <p class="subtitle">HOW IT WORKS</p>
+            <h2>Reservation Guide</h2>
+            <p class="section-description">
+                Follow these steps to reserve a campus space.
+            </p>
+            <div class="guide-grid">
+                <div class="guide-step">
+                    <span class="guide-number">1</span>
+                    <h3>Choose a facility</h3>
+                    <p>Browse the campus facilities or use the map to find a suitable room.</p>
+                </div>
+                <div class="guide-step">
+                    <span class="guide-number">2</span>
+                    <h3>Pick a date and time</h3>
+                    <p>Select your preferred schedule and tell us how many people will attend.</p>
+                </div>
+                <div class="guide-step">
+                    <span class="guide-number">3</span>
+                    <h3>Get approval</h3>
+                    <p>An administrator reviews your request and sends a notification.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section contact-section">
+            <p class="subtitle">GET IN TOUCH</p>
+            <h2>Contact Us</h2>
+            <p class="section-description">
+                Need help with a reservation? Reach the CampusReserve team.
+            </p>
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <strong>Email</strong>
+                    <span>support@campus.edu</span>
+                </div>
+                <div class="contact-item">
+                    <strong>Phone</strong>
+                    <span>(02) 1234-5678</span>
+                </div>
+                <div class="contact-item">
+                    <strong>Office</strong>
+                    <span>Student Center, Room 101</span>
+                </div>
             </div>
         </section>
 
@@ -77,6 +233,7 @@
             <h2>Campus Facilities</h2>
             <p class="section-description">
                 Discover the spaces available for your campus activities.
+                <a href="#map" class="inline-link">View Campus Map</a>
             </p>
 
             <div class="facility-filters" id="facilityFilters">
@@ -156,9 +313,11 @@
             </p>
         </section>
 
-        <!-- Account Section -->
-        <section id="account" class="section account-section">
-            <p class="subtitle">YOUR ACCOUNT</p>
+        <!-- Account Section (shown as a modal dialog) -->
+        <section id="account" class="section account-section account-modal" data-mode="login" aria-hidden="true">
+            <div class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+                <button type="button" class="account-close" id="accountCloseButton" aria-label="Close sign in dialog">&times;</button>
+                <p class="subtitle">YOUR ACCOUNT</p>
             <h2 id="accountTitle">Log in to reserve a space</h2>
             <p class="section-description" id="accountDescription">
                 Reservations are tied to your account, so sign in first.
@@ -259,12 +418,13 @@
                 </form>
             </div>
 
-            <div class="signed-in-card" id="signedInCard" hidden>
-                <p>
-                    Signed in as <strong id="signedInName"></strong>
-                    <span class="role-badge" id="signedInRole"></span>
-                </p>
-                <p class="muted" id="signedInEmail"></p>
+                <div class="signed-in-card" id="signedInCard" hidden>
+                    <p>
+                        Signed in as <strong id="signedInName"></strong>
+                        <span class="role-badge" id="signedInRole"></span>
+                    </p>
+                    <p class="muted" id="signedInEmail"></p>
+                </div>
             </div>
         </section>
 
@@ -359,6 +519,11 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="attendees">Number of Attendees</label>
+                    <input type="number" id="attendees" name="attendees" min="1" value="1" required>
+                </div>
+
+                <div class="form-group">
                     <label for="purpose">Purpose of Reservation</label>
                     <textarea
                         id="purpose"
@@ -417,6 +582,9 @@
                 <button type="button" class="admin-tab" data-tab="users">Users</button>
                 <button type="button" class="admin-tab" data-tab="campusmap">Campus Map</button>
                 <button type="button" class="admin-tab" data-tab="reports">Reports</button>
+                <button type="button" class="admin-tab" data-tab="calendar">Calendar</button>
+                <button type="button" class="admin-tab" data-tab="maintenance">Maintenance</button>
+                <button type="button" class="admin-tab" data-tab="audit">Audit Log</button>
                 <button type="button" class="admin-tab" data-tab="settings">Settings</button>
             </div>
 
@@ -659,6 +827,74 @@
                     <button type="submit" class="btn submit-btn" id="saveSettings">Save Settings</button>
                     <p id="settingsMessage" class="form-message" aria-live="polite"></p>
                 </form>
+            </div>
+
+            <!-- Calendar panel -->
+            <div class="admin-panel" id="adminPanelCalendar" hidden>
+                <div class="admin-filter-row">
+                    <button type="button" class="btn btn-small" id="calPrev">Previous</button>
+                    <span id="calMonthLabel"></span>
+                    <button type="button" class="btn btn-small" id="calNext">Next</button>
+                    <select id="calStatusFilter">
+                        <option value="">All statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+                <div id="adminCalendar" class="table-wrap"></div>
+            </div>
+
+            <!-- Maintenance panel -->
+            <div class="admin-panel" id="adminPanelMaintenance" hidden>
+                <p id="maintenanceMessage" class="form-message" aria-live="polite"></p>
+                <form id="maintenanceForm" class="facility-form" novalidate>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maintenanceFacility">Facility</label>
+                            <select id="maintenanceFacility" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenancePriority">Priority</label>
+                            <select id="maintenancePriority">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceDescription">Description</label>
+                        <input type="text" id="maintenanceDescription" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maintenanceStart">Start</label>
+                            <input type="datetime-local" id="maintenanceStart" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenanceEnd">End</label>
+                            <input type="datetime-local" id="maintenanceEnd" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenanceStatus">Status</label>
+                        <select id="maintenanceStatus">
+                            <option value="REPORTED">Reported</option>
+                            <option value="SCHEDULED" selected>Scheduled</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="COMPLETED">Completed</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn submit-btn" id="maintenanceButton">Create Maintenance</button>
+                </form>
+                <div id="adminMaintenance" class="table-wrap"></div>
+            </div>
+
+            <!-- Audit log panel -->
+            <div class="admin-panel" id="adminPanelAudit" hidden>
+                <div id="adminAudit" class="table-wrap"></div>
             </div>
         </section>
     </main>

@@ -49,6 +49,12 @@ public class FacilityService {
     @Transactional
     public Facility createFacility(Facility facility) {
         facility.setAvailable(true);
+        if (facility.getStatus() == null || facility.getStatus().isBlank()) {
+            facility.setStatus("AVAILABLE");
+        }
+        if (facility.getCategory() == null || facility.getCategory().isBlank()) {
+            facility.setCategory("Other Facilities");
+        }
         return facilityRepository.save(facility);
     }
 
@@ -65,6 +71,15 @@ public class FacilityService {
         facility.setAvailable(updatedFacility.isAvailable());
         facility.setBuilding(updatedFacility.getBuilding());
         facility.setRoomNumber(updatedFacility.getRoomNumber());
+        facility.setCategory(updatedFacility.getCategory());
+        facility.setPhotoUrl(updatedFacility.getPhotoUrl());
+        facility.setFloor(updatedFacility.getFloor());
+        facility.setOperatingHours(updatedFacility.getOperatingHours());
+        facility.setBookingDays(updatedFacility.getBookingDays());
+        facility.setMaxDurationMinutes(updatedFacility.getMaxDurationMinutes());
+        facility.setMinAdvanceMinutes(updatedFacility.getMinAdvanceMinutes());
+        facility.setArchived(updatedFacility.isArchived());
+        facility.setStatus(updatedFacility.getStatus());
 
         return facilityRepository.save(facility);
     }

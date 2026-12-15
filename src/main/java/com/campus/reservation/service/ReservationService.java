@@ -16,7 +16,10 @@ import com.campus.reservation.model.Facility;
 import com.campus.reservation.model.Reservation;
 import com.campus.reservation.model.User;
 import com.campus.reservation.repository.FacilityRepository;
+import com.campus.reservation.repository.MaintenanceRepository;
+import com.campus.reservation.model.SystemSettings;
 import com.campus.reservation.repository.ReservationRepository;
+import com.campus.reservation.service.SystemSettingsService;
 import com.campus.reservation.repository.UserRepository;
 import com.campus.reservation.service.NotificationService;
 
@@ -32,6 +35,8 @@ public class ReservationService {
     private final UserRepository userRepository;
     private final FacilityRepository facilityRepository;
     private final NotificationService notificationService;
+    private final MaintenanceRepository maintenanceRepository;
+    private final SystemSettingsService systemSettingsService;
 
     @org.springframework.beans.factory.annotation.Value("${app.policy.max-hours-per-day:8}")
     private int maxHoursPerDay = 8;
@@ -49,11 +54,15 @@ public class ReservationService {
             ReservationRepository reservationRepository,
             UserRepository userRepository,
             FacilityRepository facilityRepository,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            MaintenanceRepository maintenanceRepository,
+            SystemSettingsService systemSettingsService) {
         this.reservationRepository = reservationRepository;
         this.userRepository = userRepository;
         this.facilityRepository = facilityRepository;
         this.notificationService = notificationService;
+        this.maintenanceRepository = maintenanceRepository;
+        this.systemSettingsService = systemSettingsService;
     }
 
     @Transactional
@@ -63,6 +72,17 @@ public class ReservationService {
             LocalDateTime startTime,
             LocalDateTime endTime,
             String purpose) {
+        return createReservation(userId, facilityId, startTime, endTime, purpose, 1);
+    }
+
+    @Transactional
+    public Reservation createReservation(
+            Long userId,
+            Long facilityId,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            String purpose,
+            Integer attendees) {
 
         LocalDateTime now = LocalDateTime.now();
 
@@ -77,16 +97,22 @@ public class ReservationService {
                     "Reservation start time must be in the future.");
         }
 
-        if (startTime.isAfter(now.plusDays(MAX_ADVANCE_DAYS))) {
+        SystemSettings settings = (systemSettingsService == null)
+                ? new SystemSettings() : systemSettingsService.get();
+        if (settings == null) settings = new SystemSettings();
+
+        if (startTime.isAfter(now.plusDays(settings.getAdvanceBookingDays()))) {
             throw new IllegalArgumentException(
-                    "Reservations can only be made up to 30 days in advance.");
+                    "Reservations can only be made up to " + settings.getAdvanceBookingDays()
+                            + " days in advance.");
         }
 
         Duration duration = Duration.between(startTime, endTime);
 
-        if (duration.compareTo(Duration.ofHours(MAX_RESERVATION_HOURS)) > 0) {
+        if (duration.compareTo(Duration.ofHours(settings.getMaxReservationHours())) > 0) {
             throw new IllegalArgumentException(
-                    "A reservation cannot exceed 4 hours.");
+                    "A reservation cannot exceed " + settings.getMaxReservationHours()
+                            + " hours.");
         }
 
         if (purpose == null || purpose.isBlank()) {
@@ -94,16 +120,16 @@ public class ReservationService {
                     "Reservation purpose is required.");
         }
 
-        // Policy: advance booking window.
-        if (startTime.isAfter(LocalDateTime.now().plusDays(advanceBookingDays))) {
+        // Policy: advance booking window from settings.
+        if (startTime.isAfter(LocalDateTime.now().plusDays(settings.getAdvanceBookingDays()))) {
             throw new IllegalArgumentException(
-                    "Booking is too far in advance (max " + advanceBookingDays
-                            + " days).");
+                    "Booking is too far in advance (max "
+                            + settings.getAdvanceBookingDays() + " days).");
         }
-        if (minLeadMinutes > 0
-                && startTime.isBefore(LocalDateTime.now().plusMinutes(minLeadMinutes))) {
+        if (settings.getMinLeadMinutes() > 0
+                && startTime.isBefore(LocalDateTime.now().plusMinutes(settings.getMinLeadMinutes()))) {
             throw new IllegalArgumentException(
-                    "Booking must be made at least " + minLeadMinutes
+                    "Booking must be made at least " + settings.getMinLeadMinutes()
                             + " minutes in advance.");
         }
 
@@ -121,9 +147,9 @@ public class ReservationService {
                 .mapToLong(r -> Duration.between(
                         r.getStartTime(), r.getEndTime()).toMinutes())
                 .sum() / 60.0;
-        if (dayHours + durationHours > maxHoursPerDay) {
+        if (dayHours + durationHours > settings.getMaxHoursPerDay()) {
             throw new IllegalArgumentException(
-                    "Daily booking quota exceeded (max " + maxHoursPerDay
+                    "Daily booking quota exceeded (max " + settings.getMaxHoursPerDay()
                             + " hours per day).");
         }
 
@@ -131,17 +157,16 @@ public class ReservationService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User", "id", userId));
 
-        if (user.getRole() != User.Role.FACULTY) {
-            throw new ForbiddenException(
-                    "Only faculty members can create reservations.");
-        }
+        // Any signed-in user may request a reservation; role-based
+        // restrictions are enforced by the security layer.
 
         long activeReservations =
                 reservationRepository.countActiveReservationsByUserId(userId);
 
-        if (activeReservations >= MAX_ACTIVE_RESERVATIONS) {
+        if (activeReservations >= settings.getMaxActiveReservations()) {
             throw new IllegalArgumentException(
-                    "You can only have 3 active reservations at a time.");
+                    "You can only have " + settings.getMaxActiveReservations()
+                            + " active reservations at a time.");
         }
 
         // Lock the facility before checking for overlapping reservations.
@@ -152,6 +177,26 @@ public class ReservationService {
         if (!facility.isAvailable()) {
             throw new IllegalArgumentException(
                     "This facility is not currently available.");
+        }
+
+        if (facility.getStatus() != null
+                && !"AVAILABLE".equalsIgnoreCase(facility.getStatus())) {
+            throw new IllegalArgumentException(
+                    "This facility is currently " + facility.getStatus().toLowerCase()
+                            + ".");
+        }
+
+        if (maintenanceRepository != null
+                && !maintenanceRepository.findConflicts(
+                        facilityId, startTime, endTime).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "This facility is under maintenance during that time.");
+        }
+
+        if (attendees != null && facility.getCapacity() != null
+                && attendees > facility.getCapacity()) {
+            throw new IllegalArgumentException(
+                    "Attendees exceed facility capacity.");
         }
 
         boolean conflict = !reservationRepository.findConflicts(
@@ -169,6 +214,7 @@ public class ReservationService {
         reservation.setStartTime(startTime);
         reservation.setEndTime(endTime);
         reservation.setPurpose(purpose.trim());
+        reservation.setAttendees(attendees == null ? 1 : attendees);
         reservation.setStatus(Reservation.Status.PENDING);
 
         Reservation saved = reservationRepository.save(reservation);
@@ -275,6 +321,127 @@ public class ReservationService {
     }
 
     @Transactional
+    public Reservation requestChanges(Long reservationId, String instructions) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
+
+        if (reservation.getStatus() != Reservation.Status.PENDING) {
+            throw new IllegalArgumentException(
+                    "Only pending reservations can request changes.");
+        }
+
+        if (instructions == null || instructions.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Please provide instructions for the requested changes.");
+        }
+
+        reservation.setStatus(Reservation.Status.CHANGES_REQUESTED);
+        reservation.setChangeRequest(instructions.trim());
+
+        Reservation saved = reservationRepository.save(reservation);
+        try {
+            notificationService.create(
+                    saved.getUser().getId(),
+                    com.campus.reservation.model.Notification.Type.BOOKING_CHANGES_REQUESTED,
+                    "Your booking for " + saved.getFacility().getName()
+                            + " requires changes: " + instructions.trim(),
+                    saved.getId());
+        } catch (Exception ignored) {
+        }
+        return saved;
+    }
+
+    @Transactional
+    public Reservation editReservation(
+            Long reservationId,
+            Long facilityId,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            String purpose,
+            Integer attendees) {
+
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
+
+        if (reservation.getStatus() == Reservation.Status.CANCELLED
+                || reservation.getStatus() == Reservation.Status.REJECTED
+                || reservation.getStatus() == Reservation.Status.COMPLETED
+                || reservation.getStatus() == Reservation.Status.NO_SHOW) {
+            throw new IllegalArgumentException(
+                    "This reservation can no longer be edited.");
+        }
+
+        if (startTime == null || endTime == null
+                || !endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException(
+                    "End time must be after start time.");
+        }
+
+        Long fid = facilityId == null ? reservation.getFacility().getId() : facilityId;
+        Facility facility = facilityRepository.findByIdForUpdate(fid)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facility", "id", fid));
+
+        boolean conflict = reservationRepository.findConflicts(
+                fid, startTime, endTime).stream()
+                .anyMatch(r -> !r.getId().equals(reservationId));
+
+        if (conflict) {
+            throw new ReservationConflictException(
+                    "This time slot conflicts with another reservation.");
+        }
+
+        if (maintenanceRepository != null
+                && !maintenanceRepository.findConflicts(fid, startTime, endTime).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "This facility is under maintenance during that time.");
+        }
+
+        reservation.setFacility(facility);
+        reservation.setStartTime(startTime);
+        reservation.setEndTime(endTime);
+        if (purpose != null && !purpose.isBlank()) {
+            reservation.setPurpose(purpose.trim());
+        }
+        if (attendees != null) {
+            reservation.setAttendees(attendees);
+        }
+        return reservationRepository.save(reservation);
+    }
+
+    @Transactional
+    public Reservation checkOut(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
+
+        reservation.setStatus(Reservation.Status.COMPLETED);
+        reservation.setCheckedOutAt(LocalDateTime.now());
+        return reservationRepository.save(reservation);
+    }
+
+    @Transactional
+    public Reservation markNoShow(Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
+        reservation.setStatus(Reservation.Status.NO_SHOW);
+        Reservation saved = reservationRepository.save(reservation);
+        try {
+            notificationService.create(
+                    saved.getUser().getId(),
+                    com.campus.reservation.model.Notification.Type.NO_SHOW_RELEASED,
+                    "Your booking for " + saved.getFacility().getName()
+                            + " was marked as no-show.",
+                    saved.getId());
+        } catch (Exception ignored) {
+        }
+        return saved;
+    }
+
+    @Transactional
     public Reservation cancel(
             Long reservationId,
             Long userId,
@@ -293,10 +460,7 @@ public class ReservationService {
                     "You can only cancel your own reservations.");
         }
 
-        if (user.getRole() != User.Role.FACULTY) {
-            throw new ForbiddenException(
-                    "Only faculty members can cancel reservations.");
-        }
+        // Any signed-in owner may cancel their own reservation.
 
         if (!reservation.getStartTime().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(
@@ -330,6 +494,34 @@ public class ReservationService {
                     saved.getUser().getId(),
                     com.campus.reservation.model.Notification.Type.BOOKING_CANCELLED,
                     "Your booking for " + saved.getFacility().getName() + " was cancelled.",
+                    saved.getId());
+        } catch (Exception ignored) {
+        }
+        return saved;
+    }
+
+    @Transactional
+    public Reservation adminCancel(Long reservationId, String reason) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Reservation", "id", reservationId));
+
+        if (reservation.getStatus() == Reservation.Status.CANCELLED
+                || reservation.getStatus() == Reservation.Status.COMPLETED
+                || reservation.getStatus() == Reservation.Status.NO_SHOW) {
+            throw new IllegalArgumentException(
+                    "This reservation can no longer be cancelled.");
+        }
+
+        reservation.setStatus(Reservation.Status.CANCELLED);
+        reservation.setCancellationReason(reason == null ? "Cancelled by administrator." : reason);
+        Reservation saved = reservationRepository.save(reservation);
+        try {
+            notificationService.create(
+                    saved.getUser().getId(),
+                    com.campus.reservation.model.Notification.Type.BOOKING_CANCELLED,
+                    "Your booking for " + saved.getFacility().getName()
+                            + " was cancelled by an administrator.",
                     saved.getId());
         } catch (Exception ignored) {
         }
@@ -373,7 +565,12 @@ public class ReservationService {
     @Transactional
     @org.springframework.scheduling.annotation.Scheduled(fixedRate = 300000)
     public void releaseNoShows() {
-        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(15);
+        int grace = 15;
+        try {
+            grace = systemSettingsService.get().getNoShowGraceMinutes();
+        } catch (Exception ignored) {
+        }
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(grace);
         for (Reservation r : reservationRepository.findAll()) {
             if (r.getStatus() == Reservation.Status.APPROVED
                     && !r.isCheckedIn()
@@ -433,7 +630,7 @@ public class ReservationService {
 
         while (!cursor.isAfter(until)) {
             Reservation r = createReservation(
-                    userId, facilityId, cursor, endCursor, purpose);
+                    userId, facilityId, cursor, endCursor, purpose, 1);
             r.setRecurrenceRule(rule == null ? "NONE" : rule.toUpperCase());
             r.setRecurrenceEnd(until);
             r.setRecurrenceGroupId(groupId);
