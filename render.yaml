@@ -11,6 +11,8 @@ services:
         value: "jdbc:postgresql://aws-1-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require"
       - key: DB_USER
         value: "postgres.mdvprgluinzuxklbkwcq"
+      - key: SPRING_DATASOURCE_USERNAME
+        value: "postgres.mdvprgluinzuxklbkwcq"
       - key: DB_PASSWORD
         sync: false
       - key: DB_SCHEMA
