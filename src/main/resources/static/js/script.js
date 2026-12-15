@@ -548,16 +548,16 @@ document.addEventListener("DOMContentLoaded", function () {
         myReservationsLink.hidden = !user;
 
         if (myCalendarSection) {
-            myCalendarSection.hidden = !user;
+            myCalendarSection.hidden = !user || isAdmin;
         }
         if (myCalendarLink) {
-            myCalendarLink.hidden = !user;
+            myCalendarLink.hidden = !user || isAdmin;
         }
 
         if (profileSection) {
             profileSection.hidden = !user;
         }
-        if (user && myCalendarSection && !myCalendarSection.hidden) {
+        if (user && !isAdmin && myCalendarSection && !myCalendarSection.hidden) {
             loadUserCalendar();
         }
         if (profileLink) {
