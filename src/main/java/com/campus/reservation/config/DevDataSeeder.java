@@ -60,10 +60,10 @@ public class DevDataSeeder implements ApplicationRunner {
         userRepository.save(faculty);
 
         String[][] facilities = {
-            {"Computer Laboratory", "Laboratory for computer classes", "LABORATORY", "Building A, Room 101", "40"},
-            {"Conference Room", "Room for meetings", "CONFERENCE_ROOM", "Administration Building, Room 201", "20"},
-            {"University Gymnasium", "Indoor space for sports", "GYMNASIUM", "Sports Complex", "200"},
-            {"Audio-Visual Room", "Room for presentations", "AUDIO_VISUAL_ROOM", "Building B, Room 105", "50"}
+            {"Computer Laboratory", "Laboratory for computer classes", "LABORATORY", "ABC", "108", "40"},
+            {"Conference Room", "Room for meetings", "CONFERENCE_ROOM", "CB", "201", "20"},
+            {"University Gymnasium", "Indoor space for sports", "GYMNASIUM", "MCGAA", "", "200"},
+            {"Audio-Visual Room", "Room for presentations", "AUDIO_VISUAL_ROOM", "ABa", "101", "50"}
         };
 
         for (String[] f : facilities) {
@@ -71,8 +71,10 @@ public class DevDataSeeder implements ApplicationRunner {
             facility.setName(f[0]);
             facility.setDescription(f[1]);
             facility.setType(f[2]);
-            facility.setLocation(f[3]);
-            facility.setCapacity(Integer.parseInt(f[4]));
+            facility.setBuilding(f[3]);
+            facility.setRoomNumber(f[4]);
+            facility.setLocation(f[3] + (f[4].isEmpty() ? "" : ", Room " + f[4]));
+            facility.setCapacity(Integer.parseInt(f[5]));
             facility.setAvailable(true);
             facilityRepository.save(facility);
         }

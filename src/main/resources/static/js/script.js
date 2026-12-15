@@ -100,6 +100,9 @@ document.addEventListener("DOMContentLoaded", function () {
         applyFilters.addEventListener("click", function () {
             loadFacilities(true);
         });
+        filterBuilding.addEventListener("change", function () {
+            populateRoomDropdown(filterBuilding.value);
+        });
         notificationBell.addEventListener("click", function () {
             document.getElementById("my-reservations").scrollIntoView();
         });
@@ -419,7 +422,7 @@ document.addEventListener("DOMContentLoaded", function () {
             state.facilities = facilities;
             displayFacilities(facilities);
             populateFacilityDropdown(facilities);
-            if (!filtered) populateBuildingAndRoomDropdowns(facilities);
+            if (!filtered) populateBuildingAndRoomDropdowns();
 
             if (state.user && state.user.role === "ADMIN") {
                 renderAdminFacilities();
@@ -537,24 +540,37 @@ document.addEventListener("DOMContentLoaded", function () {
             facilitySelect.appendChild(option);
         });
     }
-    function populateBuildingAndRoomDropdowns(items) {
-        const buildings = [...new Set(items.map(function (f) { return f.building; }).filter(Boolean))].sort();
-        const rooms = [...new Set(items.map(function (f) { return f.roomNumber; }).filter(Boolean))].sort();
+    const buildingRooms = {
+        "MCGAA": [],
+        "ABC": ["108","109","110","111","112"],
+        "ABb": ["104","105","106","107"],
+        "ABa": ["101","102","103"],
+        "ABd": ["113","114","115","116","117","118","119","120","121","122"],
+        "CB": ["101","102","103","104","105","201","202","203","204","205","301","302","303","304","305","401","402","403","404","405"],
+        "MRI": ["101","102","103","104","105","106","107","201","202","203","204","205","206","207","208","209","210","211","212","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316","317"]
+    };
+    const buildingList = ["MCGAA","ABC","ABb","ABa","ABd","CB","MRI"];
 
-        const prevBuilding = filterBuilding.value;
-        const prevRoom = filterRoomNumber.value;
-
+    function populateBuildingDropdown() {
         filterBuilding.replaceChildren(new Option("All buildings", ""));
-        buildings.forEach(function (b) {
+        buildingList.forEach(function (b) {
             filterBuilding.appendChild(new Option(b, b));
         });
-        if (buildings.indexOf(prevBuilding) !== -1) filterBuilding.value = prevBuilding;
+    }
 
+    function populateRoomDropdown(building) {
+        const rooms = building && buildingRooms[building]
+            ? buildingRooms[building]
+            : [...new Set(Object.values(buildingRooms).flat())].sort(function (a, b) { return a.localeCompare(b, undefined, {numeric: true}); });
         filterRoomNumber.replaceChildren(new Option("All rooms", ""));
         rooms.forEach(function (r) {
             filterRoomNumber.appendChild(new Option(r, r));
         });
-        if (rooms.indexOf(prevRoom) !== -1) filterRoomNumber.value = prevRoom;
+    }
+
+    function populateBuildingAndRoomDropdowns() {
+        populateBuildingDropdown();
+        populateRoomDropdown("");
     }
     function getFacilityIcon(name) {
         const facilityName = (name || "").toLowerCase();
