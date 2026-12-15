@@ -171,6 +171,15 @@ body {
     text-align: left;
 }
 
+.facility-filters input,
+.facility-filters select {
+    padding: 10px 12px;
+    border: 1px solid #d5dfd4;
+    border-radius: 8px;
+    background: var(--white);
+    font: inherit;
+}
+
 .facility-card {
     padding: 30px;
     border: 1px solid #e2e9df;

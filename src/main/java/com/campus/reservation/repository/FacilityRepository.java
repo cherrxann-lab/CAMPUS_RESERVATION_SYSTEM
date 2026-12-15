@@ -33,6 +33,7 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
         WHERE (:type IS NULL OR LOWER(f.type) = LOWER(:type))
           AND (:location IS NULL OR LOWER(f.location) LIKE LOWER(CONCAT('%', :location, '%')))
           AND (:building IS NULL OR LOWER(f.building) = LOWER(:building))
+          AND (:roomNumber IS NULL OR LOWER(f.roomNumber) = LOWER(:roomNumber))
           AND (:minCapacity IS NULL OR f.capacity >= :minCapacity)
           AND (:maxCapacity IS NULL OR f.capacity <= :maxCapacity)
           AND (:available IS NULL OR f.available = :available)
@@ -41,6 +42,7 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
             @Param("type") String type,
             @Param("location") String location,
             @Param("building") String building,
+            @Param("roomNumber") String roomNumber,
             @Param("minCapacity") Integer minCapacity,
             @Param("maxCapacity") Integer maxCapacity,
             @Param("available") Boolean available);

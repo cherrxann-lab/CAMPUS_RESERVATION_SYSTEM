@@ -46,13 +46,14 @@ public class FacilityController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String location,
             @RequestParam(required = false) String building,
+            @RequestParam(required = false) String roomNumber,
             @RequestParam(required = false) Integer minCapacity,
             @RequestParam(required = false) Integer maxCapacity,
             @RequestParam(required = false) Boolean available,
             @RequestParam(required = false) List<Long> equipment) {
 
         List<Facility> result = facilityService.searchFacilities(
-                type, location, building, minCapacity, maxCapacity, available);
+                type, location, building, roomNumber, minCapacity, maxCapacity, available);
 
         if (equipment != null && !equipment.isEmpty()) {
             result = result.stream()

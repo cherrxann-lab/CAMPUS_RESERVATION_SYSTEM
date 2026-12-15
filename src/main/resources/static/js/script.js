@@ -42,6 +42,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const facilityContainer = byId("facilityContainer");
     const filterType = byId("filterType");
     const filterLocation = byId("filterLocation");
+    const filterBuilding = byId("filterBuilding");
+    const filterRoomNumber = byId("filterRoomNumber");
     const filterMinCapacity = byId("filterMinCapacity");
     const filterAvailable = byId("filterAvailable");
     const applyFilters = byId("applyFilters");
@@ -405,6 +407,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 const params = new URLSearchParams();
                 if (filterType.value.trim()) params.set("type", filterType.value.trim());
                 if (filterLocation.value.trim()) params.set("location", filterLocation.value.trim());
+                if (filterBuilding.value) params.set("building", filterBuilding.value);
+                if (filterRoomNumber.value) params.set("roomNumber", filterRoomNumber.value);
                 if (filterMinCapacity.value) params.set("minCapacity", filterMinCapacity.value);
                 if (filterAvailable.checked) params.set("available", "true");
                 const qs = params.toString();
@@ -415,6 +419,7 @@ document.addEventListener("DOMContentLoaded", function () {
             state.facilities = facilities;
             displayFacilities(facilities);
             populateFacilityDropdown(facilities);
+            if (!filtered) populateBuildingAndRoomDropdowns(facilities);
 
             if (state.user && state.user.role === "ADMIN") {
                 renderAdminFacilities();
@@ -531,6 +536,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
             facilitySelect.appendChild(option);
         });
+    }
+    function populateBuildingAndRoomDropdowns(items) {
+        const buildings = [...new Set(items.map(function (f) { return f.building; }).filter(Boolean))].sort();
+        const rooms = [...new Set(items.map(function (f) { return f.roomNumber; }).filter(Boolean))].sort();
+
+        const prevBuilding = filterBuilding.value;
+        const prevRoom = filterRoomNumber.value;
+
+        filterBuilding.replaceChildren(new Option("All buildings", ""));
+        buildings.forEach(function (b) {
+            filterBuilding.appendChild(new Option(b, b));
+        });
+        if (buildings.indexOf(prevBuilding) !== -1) filterBuilding.value = prevBuilding;
+
+        filterRoomNumber.replaceChildren(new Option("All rooms", ""));
+        rooms.forEach(function (r) {
+            filterRoomNumber.appendChild(new Option(r, r));
+        });
+        if (rooms.indexOf(prevRoom) !== -1) filterRoomNumber.value = prevRoom;
     }
     function getFacilityIcon(name) {
         const facilityName = (name || "").toLowerCase();

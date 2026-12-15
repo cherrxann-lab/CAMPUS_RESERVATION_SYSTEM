@@ -71,12 +71,13 @@ public class FacilityService {
             String type,
             String location,
             String building,
+            String roomNumber,
             Integer minCapacity,
             Integer maxCapacity,
             Boolean available) {
 
         return facilityRepository.search(
-                type, location, building, minCapacity, maxCapacity, available);
+                type, location, building, roomNumber, minCapacity, maxCapacity, available);
     }
 
     public List<Facility> filterByEquipment(List<Long> equipmentIds) {
