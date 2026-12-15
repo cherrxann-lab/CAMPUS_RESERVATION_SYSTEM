@@ -649,6 +649,17 @@
     </footer>
 
     <!-- Connect JavaScript -->
+    <!-- Floating notification bell -->
+    <div id="notifFab" class="notif-fab" hidden>
+        <button type="button" id="notifFabBell" class="notif-fab-bell" aria-label="Notifications">
+            🔔 <span id="notifFabCount" class="badge">0</span>
+        </button>
+        <div id="notifWedge" class="notif-wedge" hidden>
+            <div class="notif-wedge-header">Notifications</div>
+            <div id="notifWedgeList" class="notif-wedge-list"></div>
+        </div>
+    </div>
+
     <script src="js/script.js"></script>
 </body>
 </html>

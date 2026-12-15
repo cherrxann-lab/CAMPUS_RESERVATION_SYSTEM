@@ -1338,3 +1338,59 @@ html[data-theme="dark"] .status-cancelled {
     font-weight: 600;
     color: var(--text);
 }
+
+/* ===== FLOATING NOTIFICATION BELL ===== */
+.notif-fab {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 200;
+}
+
+.notif-fab-bell {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.notif-fab-bell .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+}
+
+.notif-wedge {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    padding: 12px;
+}
+
+.notif-wedge-header {
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.notif-wedge-list .reservation-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.notif-wedge-list .reservation-item:last-child {
+    border-bottom: none;
+}
