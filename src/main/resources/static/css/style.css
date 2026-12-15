@@ -310,6 +310,33 @@ body {
     border-radius: 8px;
     outline: none;
     background: var(--white);
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 42px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
     color: var(--text);
     font: inherit;
     transition: border-color 0.2s, box-shadow 0.2s;

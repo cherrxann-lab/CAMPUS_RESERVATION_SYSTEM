@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const facultyEmail = byId("facultyEmail");
     const facultyPassword = byId("facultyPassword");
     const facultyButton = byId("facultyButton");
+    const toggleLoginPassword = byId("toggleLoginPassword");
     const adminReservations = byId("adminReservations");
     const adminMessage = byId("adminMessage");
     const adminFacilities = byId("adminFacilities");
@@ -114,6 +115,18 @@ document.addEventListener("DOMContentLoaded", function () {
         applyFilters.addEventListener("click", function () {
             loadFacilities(true);
         });
+
+        if (toggleLoginPassword) {
+            toggleLoginPassword.addEventListener("click", function () {
+                const input = byId("loginPassword");
+                const isPassword = input.type === "password";
+                input.type = isPassword ? "text" : "password";
+                toggleLoginPassword.setAttribute(
+                    "aria-label",
+                    isPassword ? "Hide password" : "Show password"
+                );
+            });
+        }
         filterBuilding.addEventListener("change", function () {
             populateRoomDropdown(filterBuilding.value);
         });
