@@ -1394,3 +1394,12 @@ html[data-theme="dark"] .status-cancelled {
 .notif-wedge-list .reservation-item:last-child {
     border-bottom: none;
 }
+
+/* ===== MAINTENANCE BANNER ===== */
+.maintenance-banner {
+    background: #b91c1c;
+    color: #fff;
+    text-align: center;
+    padding: 10px 16px;
+    font-weight: 600;
+}

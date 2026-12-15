@@ -149,6 +149,8 @@ document.addEventListener("DOMContentLoaded", function () {
         await loadSession();
         await loadFacilities();
         initFacilityPlan();
+        applySettings();
+        if (!window.location.hash) window.scrollTo(0, 0);
     }
 
     function bindEvents() {
@@ -2025,6 +2027,24 @@ document.addEventListener("DOMContentLoaded", function () {
             if (saved.maxActive) byId("maxActive").value = saved.maxActive;
             if (saved.advanceDays) byId("advanceDays").value = saved.advanceDays;
             if (saved.maxHours) byId("maxHours").value = saved.maxHours;
+            if (saved.maintenanceMode) byId("maintenanceMode").value = saved.maintenanceMode;
+            if (saved.defaultTheme) byId("defaultTheme").value = saved.defaultTheme;
+            if (saved.enableNotifications) byId("enableNotifications").value = saved.enableNotifications;
+        } catch (e) { /* ignore */ }
+    }
+
+    function applySettings() {
+        try {
+            const saved = JSON.parse(localStorage.getItem("campusSettings") || "{}");
+            const banner = byId("maintenanceBanner");
+            if (banner) banner.hidden = saved.maintenanceMode !== "true";
+            if (saved.defaultTheme && !localStorage.getItem("campusTheme")) {
+                document.documentElement.setAttribute("data-theme", saved.defaultTheme);
+                if (themeToggle) themeToggle.textContent = saved.defaultTheme === "dark" ? "☀ Light" : "🌙 Dark";
+            }
+            const enableNotif = saved.enableNotifications !== "false";
+            if (notificationBell) notificationBell.hidden = !enableNotif || !state.user;
+            if (notifFab) notifFab.hidden = !enableNotif || !state.user;
         } catch (e) { /* ignore */ }
     }
 
@@ -2035,9 +2055,13 @@ document.addEventListener("DOMContentLoaded", function () {
             approvalRequired: byId("approvalRequired").value,
             maxActive: byId("maxActive").value,
             advanceDays: byId("advanceDays").value,
-            maxHours: byId("maxHours").value
+            maxHours: byId("maxHours").value,
+            maintenanceMode: byId("maintenanceMode").value,
+            defaultTheme: byId("defaultTheme").value,
+            enableNotifications: byId("enableNotifications").value
         };
         localStorage.setItem("campusSettings", JSON.stringify(settings));
+        applySettings();
         showMessage(settingsMessage, "Settings saved.", true);
     }
 
