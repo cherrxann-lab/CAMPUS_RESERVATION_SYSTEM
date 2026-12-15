@@ -913,6 +913,115 @@ main {
     overflow: auto;
 }
 
+/* ===== ADMIN TOPBAR ===== */
+.admin-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e9df;
+}
+
+.admin-breadcrumb {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-right: auto;
+}
+
+.admin-search {
+    padding: 8px 12px;
+    border: 1px solid #d5dfd4;
+    border-radius: 8px;
+    min-width: 220px;
+}
+
+.admin-profile {
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.admin-date-filter {
+    padding: 8px 12px;
+    border: 1px solid #d5dfd4;
+    border-radius: 8px;
+}
+
+.badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #b42318;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.admin-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.chart-card {
+    background: var(--white);
+    border: 1px solid #e2e9df;
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 260px;
+}
+
+.chart-card canvas {
+    max-height: 220px;
+}
+
+.admin-filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.admin-filter-row input,
+.admin-filter-row select {
+    padding: 8px 12px;
+    border: 1px solid #d5dfd4;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.facility-availability-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 900px;
+}
+
+.facility-avail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid #e2e9df;
+    border-radius: 8px;
+    background: var(--white);
+}
+
+.small-map .campus-map {
+    height: 240px;
+}
+
+.pagination {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
 /* ===== RESPONSIVE DASHBOARD ===== */
 
 @media (max-width: 800px) {

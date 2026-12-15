@@ -7,6 +7,8 @@
 
     <!-- Connect CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js for dashboard charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -338,31 +340,78 @@
 
         <!-- Admin Section -->
         <section id="admin" class="section admin-section" hidden>
-            <p class="subtitle">ADMINISTRATOR</p>
-            <h2>Admin Dashboard</h2>
-            <p class="section-description">
-                Overview, reservations, facilities, and users.
-            </p>
-
-            <div class="admin-stats" id="adminStats"></div>
+            <div class="admin-topbar">
+                <div class="admin-breadcrumb" id="adminBreadcrumb">Dashboard</div>
+                <input type="search" id="adminSearch" class="admin-search" placeholder="Search reservations, users, facilities...">
+                <button type="button" class="btn btn-small btn-ghost" id="adminNotificationBell">
+                    Notifications <span id="adminNotifCount" class="badge">0</span>
+                </button>
+                <span class="admin-profile" id="adminProfileName"></span>
+                <select id="adminDateFilter" class="admin-date-filter">
+                    <option value="today">Today</option>
+                    <option value="week" selected>This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
 
             <div class="admin-tabs" id="adminTabs">
-                <button type="button" class="admin-tab active" data-tab="overview">Overview</button>
+                <button type="button" class="admin-tab active" data-tab="dashboard">Dashboard</button>
                 <button type="button" class="admin-tab" data-tab="reservations">Reservations</button>
                 <button type="button" class="admin-tab" data-tab="facilities">Facilities</button>
                 <button type="button" class="admin-tab" data-tab="users">Users</button>
+                <button type="button" class="admin-tab" data-tab="campusmap">Campus Map</button>
+                <button type="button" class="admin-tab" data-tab="reports">Reports</button>
+                <button type="button" class="admin-tab" data-tab="settings">Settings</button>
             </div>
 
-            <div class="admin-panel" id="adminPanelOverview">
-                <h3 class="admin-subheading">Usage Analytics</h3>
-                <div id="adminAnalytics" class="table-wrap"></div>
+            <!-- Dashboard panel -->
+            <div class="admin-panel" id="adminPanelDashboard">
+                <div class="admin-stats" id="adminStats"></div>
+
+                <div class="admin-charts">
+                    <div class="chart-card">
+                        <h3>Weekly Reservation Trends</h3>
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Facility Utilization</h3>
+                        <canvas id="utilizationChart"></canvas>
+                        <p class="muted" id="utilizationRate"></p>
+                    </div>
+                </div>
+
+                <h3 class="admin-subheading">Recent Reservation Requests</h3>
+                <div id="adminRecentReservations" class="table-wrap"></div>
+
+                <h3 class="admin-subheading">Facility Availability</h3>
+                <div id="adminFacilityAvailability" class="facility-availability-list"></div>
+
+                <h3 class="admin-subheading">Campus Map Preview</h3>
+                <p class="muted">Open the Campus Map tab for the full interactive map.</p>
+                <button type="button" class="btn btn-small" id="viewFullMap">View Map</button>
             </div>
 
-            <div class="admin-panel" id="adminPanelReservations">
+            <!-- Reservations panel -->
+            <div class="admin-panel" id="adminPanelReservations" hidden>
                 <p id="adminMessage" class="form-message" aria-live="polite"></p>
+                <div class="admin-filter-row">
+                    <input type="text" id="resSearch" placeholder="Search requester or facility">
+                    <select id="resStatusFilter">
+                        <option value="">All statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="CANCELLED">Cancelled</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                    <input type="date" id="resDateFilter">
+                    <button type="button" class="btn btn-small" id="resApplyFilters">Apply</button>
+                </div>
                 <div id="adminReservations" class="table-wrap"></div>
             </div>
 
+            <!-- Facilities panel -->
             <div class="admin-panel" id="adminPanelFacilities" hidden>
                 <p class="section-description">
                     Add a facility, change its availability, or remove it.
@@ -413,8 +462,20 @@
                 <div id="adminFacilities" class="facility-admin-list"></div>
             </div>
 
+            <!-- Users panel -->
             <div class="admin-panel" id="adminPanelUsers" hidden>
                 <p id="userMessage" class="form-message" aria-live="polite"></p>
+
+                <div class="admin-filter-row">
+                    <input type="text" id="userSearch" placeholder="Search by name or email">
+                    <select id="userRoleFilter">
+                        <option value="">All roles</option>
+                        <option value="STUDENT">Student</option>
+                        <option value="FACULTY">Faculty</option>
+                        <option value="STAFF">Staff</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                </div>
 
                 <h3 class="admin-subheading">Create Faculty Account</h3>
                 <form id="facultyForm" class="facility-form" novalidate>
@@ -439,6 +500,68 @@
 
                 <h3 class="admin-subheading">User Management</h3>
                 <div id="adminUsers" class="table-wrap"></div>
+            </div>
+
+            <!-- Campus Map panel -->
+            <div class="admin-panel" id="adminPanelCampusMap" hidden>
+                <div id="adminCampusMap" class="campus-map">
+                    <svg viewBox="0 0 600 400" class="facility-plan" role="img" aria-label="Facility floor plan">
+                        <rect x="0" y="0" width="600" height="400" fill="#eaf1e7"/>
+                        <g class="building" data-building="MCGAA"><rect x="20" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="80" y="75" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MCGAA</text></g>
+                        <g class="building" data-building="ABC"><rect x="160" y="20" width="140" height="100" fill="#d8edbd" stroke="#174c38"/><text x="230" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABC</text><text x="230" y="75" text-anchor="middle" fill="#174c38" font-size="11">108-112</text></g>
+                        <g class="building" data-building="ABa"><rect x="320" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="380" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABa</text><text x="380" y="75" text-anchor="middle" fill="#174c38" font-size="11">101-103</text></g>
+                        <g class="building" data-building="ABb"><rect x="460" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="520" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABb</text><text x="520" y="75" text-anchor="middle" fill="#174c38" font-size="11">104-107</text></g>
+                        <g class="building" data-building="ABd"><rect x="20" y="140" width="200" height="100" fill="#d8edbd" stroke="#174c38"/><text x="120" y="180" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABd</text><text x="120" y="200" text-anchor="middle" fill="#174c38" font-size="11">113-122</text></g>
+                        <g class="building" data-building="CB"><rect x="240" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/><text x="320" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">CB</text><text x="320" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-105, 201-205</text><text x="320" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-305, 401-405</text></g>
+                        <g class="building" data-building="MRI"><rect x="420" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/><text x="500" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MRI</text><text x="500" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-107, 201-212</text><text x="500" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-317</text></g>
+                    </svg>
+                </div>
+                <div id="adminMapDetails" class="muted"></div>
+            </div>
+
+            <!-- Reports panel -->
+            <div class="admin-panel" id="adminPanelReports" hidden>
+                <div class="admin-stats" id="reportStats"></div>
+                <div class="admin-charts">
+                    <div class="chart-card"><h3>Reservations by Status</h3><canvas id="statusChart"></canvas></div>
+                    <div class="chart-card"><h3>Most Reserved Facilities</h3><canvas id="facilityChart"></canvas></div>
+                </div>
+                <h3 class="admin-subheading">Reservation Trends</h3>
+                <div id="reportTable" class="table-wrap"></div>
+                <div class="admin-filter-row">
+                    <button type="button" class="btn btn-small" id="exportCsv">Export CSV</button>
+                </div>
+            </div>
+
+            <!-- Settings panel -->
+            <div class="admin-panel" id="adminPanelSettings" hidden>
+                <form id="settingsForm" class="facility-form" novalidate>
+                    <div class="form-group">
+                        <label for="systemName">System Name</label>
+                        <input type="text" id="systemName" value="CampusReserve">
+                    </div>
+                    <div class="form-group">
+                        <label for="approvalRequired">Require admin approval</label>
+                        <select id="approvalRequired">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxActive">Max active reservations per user</label>
+                        <input type="number" id="maxActive" value="3" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="advanceDays">Advance booking days</label>
+                        <input type="number" id="advanceDays" value="30" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="maxHours">Max reservation hours</label>
+                        <input type="number" id="maxHours" value="4" min="1">
+                    </div>
+                    <button type="submit" class="btn submit-btn" id="saveSettings">Save Settings</button>
+                    <p id="settingsMessage" class="form-message" aria-live="polite"></p>
+                </form>
             </div>
         </section>
     </main>

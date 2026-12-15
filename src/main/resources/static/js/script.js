@@ -80,6 +80,31 @@ document.addEventListener("DOMContentLoaded", function () {
     const notificationCount = byId("notificationCount");
     const notificationsList = byId("notificationsList");
 
+    const adminBreadcrumb = byId("adminBreadcrumb");
+    const adminSearch = byId("adminSearch");
+    const adminNotificationBell = byId("adminNotificationBell");
+    const adminNotifCount = byId("adminNotifCount");
+    const adminProfileName = byId("adminProfileName");
+    const adminDateFilter = byId("adminDateFilter");
+    const adminPanelDashboard = byId("adminPanelDashboard");
+    const adminPanelCampusMap = byId("adminPanelCampusMap");
+    const adminPanelReports = byId("adminPanelReports");
+    const adminPanelSettings = byId("adminPanelSettings");
+    const adminRecentReservations = byId("adminRecentReservations");
+    const adminFacilityAvailability = byId("adminFacilityAvailability");
+    const viewFullMap = byId("viewFullMap");
+    const resSearch = byId("resSearch");
+    const resStatusFilter = byId("resStatusFilter");
+    const resDateFilter = byId("resDateFilter");
+    const resApplyFilters = byId("resApplyFilters");
+    const userSearch = byId("userSearch");
+    const userRoleFilter = byId("userRoleFilter");
+    const exportCsv = byId("exportCsv");
+    const settingsForm = byId("settingsForm");
+    const settingsMessage = byId("settingsMessage");
+    const reportStats = byId("reportStats");
+    const reportTable = byId("reportTable");
+
     const facilityForm = byId("facilityForm");
     const facilityName = byId("facilityName");
     const facilityType = byId("facilityType");
@@ -139,16 +164,54 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.querySelectorAll(".admin-tab").forEach(function (b) {
                     b.classList.toggle("active", b === button);
                 });
-                adminPanelOverview.hidden = tab !== "overview";
+                adminPanelDashboard.hidden = tab !== "dashboard";
                 adminPanelReservations.hidden = tab !== "reservations";
                 adminPanelFacilities.hidden = tab !== "facilities";
                 adminPanelUsers.hidden = tab !== "users";
+                adminPanelCampusMap.hidden = tab !== "campusmap";
+                adminPanelReports.hidden = tab !== "reports";
+                adminPanelSettings.hidden = tab !== "settings";
+                const tabNames = { dashboard: "Dashboard", reservations: "Reservations", facilities: "Facilities", users: "Users", campusmap: "Campus Map", reports: "Reports", settings: "Settings" };
+                if (adminBreadcrumb) adminBreadcrumb.textContent = tabNames[tab] || tab;
                 if (tab === "users") loadAdminUsers();
+                if (tab === "dashboard") loadDashboard();
+                if (tab === "campusmap") initAdminMap();
+                if (tab === "reports") loadReports();
+                if (tab === "settings") loadSettings();
             });
         }
 
         if (facultyForm) {
             facultyForm.addEventListener("submit", handleCreateFaculty);
+        }
+        if (viewFullMap) {
+            viewFullMap.addEventListener("click", function () {
+                const btn = document.querySelector('.admin-tab[data-tab="campusmap"]');
+                if (btn) btn.click();
+            });
+        }
+        if (adminNotificationBell) {
+            adminNotificationBell.addEventListener("click", function () {
+                const mr = byId("my-reservations");
+                if (mr) mr.scrollIntoView({ behavior: "smooth" });
+            });
+        }
+        if (resApplyFilters) {
+            resApplyFilters.addEventListener("click", function () {
+                loadAdminReservationsFiltered();
+            });
+        }
+        if (userSearch) {
+            userSearch.addEventListener("input", function () { loadAdminUsers(); });
+        }
+        if (userRoleFilter) {
+            userRoleFilter.addEventListener("change", function () { loadAdminUsers(); });
+        }
+        if (exportCsv) {
+            exportCsv.addEventListener("click", exportReservationsCsv);
+        }
+        if (settingsForm) {
+            settingsForm.addEventListener("submit", handleSaveSettings);
         }
         notificationBell.addEventListener("click", function () {
             document.getElementById("my-reservations").scrollIntoView();
@@ -317,16 +380,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         document.body.classList.toggle("admin-mode", isAdmin);
 
-        if (user) {
+        if (user && user.role !== "ADMIN") {
             loadMyReservations();
+        }
+        if (user) {
             loadNotifications();
 
             if (isAdmin) {
+                if (adminProfileName) adminProfileName.textContent = user.fullName;
+                loadFacilities();
                 loadAdminReservations();
-                renderAdminFacilities();
                 loadAnalytics();
                 loadAdminStats();
                 loadAdminUsers();
+                loadDashboard();
+                loadNotifications().then(function () {
+                    const c = byId("notificationCount");
+                    if (adminNotifCount && c) adminNotifCount.textContent = c.textContent;
+                });
             }
         } else {
             myReservationsList.replaceChildren();
@@ -1005,7 +1076,17 @@ document.addEventListener("DOMContentLoaded", function () {
     async function loadAdminUsers() {
         adminUsers.replaceChildren();
         try {
-            const users = await apiJson("/api/users");
+            let users = await apiJson("/api/users");
+            if (userSearch && userSearch.value.trim()) {
+                const q = userSearch.value.trim().toLowerCase();
+                users = users.filter(function (u) {
+                    return (u.fullName || "").toLowerCase().includes(q) ||
+                        (u.email || "").toLowerCase().includes(q);
+                });
+            }
+            if (userRoleFilter && userRoleFilter.value) {
+                users = users.filter(function (u) { return u.role === userRoleFilter.value; });
+            }
             if (users.length === 0) {
                 const empty = document.createElement("p");
                 empty.className = "muted";
@@ -1377,6 +1458,382 @@ document.addEventListener("DOMContentLoaded", function () {
         } finally {
             setBusy(facilityButton, false, "Adding...", "Add Facility");
         }
+    }
+
+    /* ===== ADMIN DASHBOARD ===== */
+
+    async function loadDashboard() {
+        await loadAdminStats();
+        await loadRecentReservations();
+        await loadFacilityAvailability();
+        renderTrendsChart();
+        renderUtilizationChart();
+    }
+
+    async function loadRecentReservations() {
+        if (!adminRecentReservations) return;
+        adminRecentReservations.replaceChildren();
+        try {
+            const reservations = await apiJson("/api/reservations");
+            const recent = reservations.slice().sort(function (a, b) {
+                return new Date(b.startTime) - new Date(a.startTime);
+            }).slice(0, 8);
+            renderReservationTable(adminRecentReservations, recent, false);
+        } catch (error) {
+            adminRecentReservations.textContent = "Unable to load reservations.";
+        }
+    }
+
+    async function loadFacilityAvailability() {
+        if (!adminFacilityAvailability) return;
+        adminFacilityAvailability.replaceChildren();
+        try {
+            const facilities = await apiJson("/api/facilities");
+            facilities.forEach(function (f) {
+                const item = document.createElement("div");
+                item.className = "facility-avail-item";
+                const name = document.createElement("span");
+                name.textContent = f.name + " (" + (f.capacity || 0) + ")";
+                const badge = document.createElement("span");
+                badge.className = "status-badge " + (f.available ? "status-approved" : "status-rejected");
+                badge.textContent = f.available ? "Available" : "Unavailable";
+                item.append(name, badge);
+                adminFacilityAvailability.appendChild(item);
+            });
+            if (facilities.length === 0) {
+                adminFacilityAvailability.textContent = "No facilities.";
+            }
+        } catch (error) {
+            adminFacilityAvailability.textContent = "Unable to load facilities.";
+        }
+    }
+
+    async function renderTrendsChart() {
+        const canvas = byId("trendsChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        try {
+            const reservations = await apiJson("/api/reservations");
+            const days = [];
+            const labels = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = d.toISOString().split("T")[0];
+                days.push(key);
+                labels.push(d.toLocaleDateString(undefined, { weekday: "short" }));
+            }
+            const totals = days.map(function (day) {
+                return reservations.filter(function (r) {
+                    return (r.startTime || "").startsWith(day);
+                }).length;
+            });
+            const pendings = days.map(function (day) {
+                return reservations.filter(function (r) {
+                    return (r.startTime || "").startsWith(day) && r.status === "PENDING";
+                }).length;
+            });
+            if (window._trendsChart) window._trendsChart.destroy();
+            window._trendsChart = new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: "Total", data: totals, backgroundColor: "#267653" },
+                        { label: "Pending", data: pendings, backgroundColor: "#d4a017" }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    async function renderUtilizationChart() {
+        const canvas = byId("utilizationChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        try {
+            const facilities = await apiJson("/api/facilities");
+            const cats = { Laboratory: 0, Classroom: 0, "Meeting Room": 0, Other: 0 };
+            facilities.forEach(function (f) {
+                const t = (f.type || "").toUpperCase();
+                if (t.includes("LAB")) cats.Laboratory++;
+                else if (t.includes("CLASS")) cats.Classroom++;
+                else if (t.includes("MEETING") || t.includes("CONFERENCE")) cats["Meeting Room"]++;
+                else cats.Other++;
+            });
+            const available = facilities.filter(function (f) { return f.available; }).length;
+            const rate = facilities.length ? Math.round((available / facilities.length) * 100) : 0;
+            const rateEl = byId("utilizationRate");
+            if (rateEl) rateEl.textContent = "Overall availability: " + rate + "%";
+            if (window._utilChart) window._utilChart.destroy();
+            window._utilChart = new Chart(canvas, {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(cats),
+                    datasets: [{ data: Object.values(cats), backgroundColor: ["#267653", "#174c38", "#7c3aed", "#d4a017"] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        } catch (error) {
+            // ignore
+        }
+    }
+
+    function renderReservationTable(container, reservations, showActions) {
+        container.replaceChildren();
+        if (!reservations || reservations.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "No reservations.";
+            container.appendChild(empty);
+            return;
+        }
+        const table = document.createElement("table");
+        table.className = "admin-table";
+        const head = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["Requester", "Facility", "When", "Status", "Actions"].forEach(function (label) {
+            const th = document.createElement("th");
+            th.textContent = label;
+            headRow.appendChild(th);
+        });
+        head.appendChild(headRow);
+        table.appendChild(head);
+        const body = document.createElement("tbody");
+        reservations.forEach(function (reservation) {
+            const row = document.createElement("tr");
+            row.appendChild(cell(reservation.userName));
+            row.appendChild(cell(reservation.facilityName));
+            row.appendChild(cell(formatDateTime(reservation.startTime) + " – " + formatTime(reservation.endTime)));
+            const statusCell = document.createElement("td");
+            const status = document.createElement("span");
+            status.className = "status-badge status-" + reservation.status.toLowerCase();
+            status.textContent = reservation.status;
+            statusCell.appendChild(status);
+            row.appendChild(statusCell);
+            const actions = document.createElement("td");
+            actions.className = "actions-cell";
+            if (showActions && reservation.status === "PENDING") {
+                const approveButton = document.createElement("button");
+                approveButton.type = "button";
+                approveButton.className = "btn btn-small";
+                approveButton.textContent = "Approve";
+                approveButton.addEventListener("click", function () {
+                    approveReservation(reservation.id, approveButton);
+                });
+                const reasonInput = document.createElement("input");
+                reasonInput.type = "text";
+                reasonInput.className = "reject-input";
+                reasonInput.placeholder = "Rejection reason";
+                const rejectButton = document.createElement("button");
+                rejectButton.type = "button";
+                rejectButton.className = "btn btn-small btn-danger";
+                rejectButton.textContent = "Reject";
+                rejectButton.addEventListener("click", function () {
+                    rejectReservation(reservation.id, reasonInput.value.trim(), rejectButton);
+                });
+                actions.append(approveButton, reasonInput, rejectButton);
+            } else {
+                actions.textContent = "—";
+            }
+            row.appendChild(actions);
+            body.appendChild(row);
+        });
+        table.appendChild(body);
+        container.appendChild(table);
+    }
+
+    async function loadAdminReservationsFiltered() {
+        await loadAdminReservations();
+    }
+
+    // Override loadAdminReservations to apply filters
+    const _origLoadAdminReservations = loadAdminReservations;
+    loadAdminReservations = async function () {
+        try {
+            let reservations = await apiJson("/api/reservations");
+            if (resSearch && resSearch.value.trim()) {
+                const q = resSearch.value.trim().toLowerCase();
+                reservations = reservations.filter(function (r) {
+                    return (r.userName || "").toLowerCase().includes(q) ||
+                        (r.facilityName || "").toLowerCase().includes(q);
+                });
+            }
+            if (resStatusFilter && resStatusFilter.value) {
+                reservations = reservations.filter(function (r) { return r.status === resStatusFilter.value; });
+            }
+            if (resDateFilter && resDateFilter.value) {
+                reservations = reservations.filter(function (r) {
+                    return (r.startTime || "").startsWith(resDateFilter.value);
+                });
+            }
+            renderAdminReservations(reservations);
+        } catch (error) {
+            adminReservations.replaceChildren();
+            showMessage(adminMessage, error.message, false);
+        }
+    };
+
+    async function initAdminMap() {
+        // reuse facility plan click handling
+        const plan = document.querySelector("#adminCampusMap .facility-plan");
+        if (!plan) return;
+        plan.querySelectorAll(".building").forEach(function (g) {
+            g.style.cursor = "pointer";
+            g.onclick = function () {
+                const building = g.getAttribute("data-building");
+                if (filterBuilding) filterBuilding.value = building;
+                const details = byId("adminMapDetails");
+                if (details) details.textContent = "Selected building: " + building;
+            };
+        });
+    }
+
+    async function loadReports() {
+        await loadAdminStats();
+        // report stats reuse adminStats? put summary in reportStats
+        if (reportStats) {
+            reportStats.replaceChildren();
+            try {
+                const facilities = await apiJson("/api/facilities");
+                const reservations = await apiJson("/api/reservations");
+                const users = await apiJson("/api/users");
+                const statuses = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"];
+                const cards = [
+                    { label: "Total", value: reservations.length },
+                    { label: "Approved", value: reservations.filter(function (r) { return r.status === "APPROVED"; }).length },
+                    { label: "Pending", value: reservations.filter(function (r) { return r.status === "PENDING"; }).length },
+                    { label: "Rejected", value: reservations.filter(function (r) { return r.status === "REJECTED"; }).length },
+                    { label: "Cancelled", value: reservations.filter(function (r) { return r.status === "CANCELLED"; }).length },
+                    { label: "Facilities", value: facilities.length },
+                    { label: "Users", value: users.length }
+                ];
+                cards.forEach(function (c) {
+                    const card = document.createElement("div");
+                    card.className = "stat-card";
+                    const value = document.createElement("div");
+                    value.className = "stat-value";
+                    value.textContent = c.value;
+                    const label = document.createElement("div");
+                    label.className = "stat-label";
+                    label.textContent = c.label;
+                    card.append(value, label);
+                    reportStats.appendChild(card);
+                });
+            } catch (e) { /* ignore */ }
+        }
+        renderStatusChart();
+        renderFacilityChart();
+        if (reportTable) {
+            reportTable.replaceChildren();
+            try {
+                const reservations = await apiJson("/api/reservations");
+                const byDay = {};
+                reservations.forEach(function (r) {
+                    const day = (r.startTime || "").split("T")[0];
+                    if (!byDay[day]) byDay[day] = 0;
+                    byDay[day]++;
+                });
+                const table = document.createElement("table");
+                table.className = "admin-table";
+                const head = document.createElement("thead");
+                head.innerHTML = "<tr><th>Date</th><th>Reservations</th></tr>";
+                table.appendChild(head);
+                const body = document.createElement("tbody");
+                Object.keys(byDay).sort().forEach(function (day) {
+                    const row = document.createElement("tr");
+                    row.appendChild(cell(day));
+                    row.appendChild(cell(byDay[day]));
+                    body.appendChild(row);
+                });
+                table.appendChild(body);
+                reportTable.appendChild(table);
+            } catch (e) { /* ignore */ }
+        }
+    }
+
+    async function renderStatusChart() {
+        const canvas = byId("statusChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        try {
+            const reservations = await apiJson("/api/reservations");
+            const counts = { PENDING: 0, APPROVED: 0, REJECTED: 0, CANCELLED: 0, COMPLETED: 0 };
+            reservations.forEach(function (r) { if (counts[r.status] !== undefined) counts[r.status]++; });
+            if (window._statusChart) window._statusChart.destroy();
+            window._statusChart = new Chart(canvas, {
+                type: "pie",
+                data: {
+                    labels: Object.keys(counts),
+                    datasets: [{ data: Object.values(counts), backgroundColor: ["#d4a017", "#267653", "#b42318", "#888", "#7c3aed"] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        } catch (e) { /* ignore */ }
+    }
+
+    async function renderFacilityChart() {
+        const canvas = byId("facilityChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        try {
+            const reservations = await apiJson("/api/reservations");
+            const counts = {};
+            reservations.forEach(function (r) {
+                const name = r.facilityName || "Unknown";
+                counts[name] = (counts[name] || 0) + 1;
+            });
+            const labels = Object.keys(counts);
+            const data = Object.values(counts);
+            if (window._facilityChart) window._facilityChart.destroy();
+            window._facilityChart = new Chart(canvas, {
+                type: "bar",
+                data: { labels: labels, datasets: [{ label: "Reservations", data: data, backgroundColor: "#174c38" }] },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: "y" }
+            });
+        } catch (e) { /* ignore */ }
+    }
+
+    function loadSettings() {
+        try {
+            const saved = JSON.parse(localStorage.getItem("campusSettings") || "{}");
+            if (saved.systemName) byId("systemName").value = saved.systemName;
+            if (saved.approvalRequired) byId("approvalRequired").value = saved.approvalRequired;
+            if (saved.maxActive) byId("maxActive").value = saved.maxActive;
+            if (saved.advanceDays) byId("advanceDays").value = saved.advanceDays;
+            if (saved.maxHours) byId("maxHours").value = saved.maxHours;
+        } catch (e) { /* ignore */ }
+    }
+
+    function handleSaveSettings(event) {
+        event.preventDefault();
+        const settings = {
+            systemName: byId("systemName").value,
+            approvalRequired: byId("approvalRequired").value,
+            maxActive: byId("maxActive").value,
+            advanceDays: byId("advanceDays").value,
+            maxHours: byId("maxHours").value
+        };
+        localStorage.setItem("campusSettings", JSON.stringify(settings));
+        showMessage(settingsMessage, "Settings saved.", true);
+    }
+
+    function exportReservationsCsv() {
+        apiJson("/api/reservations").then(function (reservations) {
+            const rows = [["Requester", "Facility", "Start", "End", "Status", "Purpose"]];
+            reservations.forEach(function (r) {
+                rows.push([r.userName, r.facilityName, r.startTime, r.endTime, r.status, r.purpose]);
+            });
+            const csv = rows.map(function (row) {
+                return row.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
+            }).join("\n");
+            const blob = new Blob([csv], { type: "text/csv" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "reservations.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        }).catch(function (e) { /* ignore */ });
     }
 
     /* ===== SMALL HELPERS ===== */
