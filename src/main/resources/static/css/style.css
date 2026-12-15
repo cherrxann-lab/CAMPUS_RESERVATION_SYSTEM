@@ -707,6 +707,20 @@ body {
     border-color: var(--primary);
 }
 
+/* Admin-only dashboard view: hide public sections. */
+body.admin-mode #home,
+body.admin-mode #facilities,
+body.admin-mode #map,
+body.admin-mode #account,
+body.admin-mode #reservation,
+body.admin-mode #my-reservations {
+    display: none;
+}
+
+body.admin-mode .admin-section {
+    display: block;
+}
+
 .admin-table th,
 .admin-table td {
     padding: 12px 14px;

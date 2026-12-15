@@ -7,8 +7,6 @@
 
     <!-- Connect CSS -->
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 
@@ -85,10 +83,57 @@
                 Explore campus buildings and locate available facilities.
             </p>
 
-            <div id="campusMap" class="campus-map"></div>
+            <div id="campusMap" class="campus-map">
+                <svg viewBox="0 0 600 400" class="facility-plan" role="img" aria-label="Facility floor plan">
+                    <rect x="0" y="0" width="600" height="400" fill="#eaf1e7"/>
+                    <!-- MCGAA -->
+                    <g class="building" data-building="MCGAA">
+                        <rect x="20" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="80" y="75" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MCGAA</text>
+                    </g>
+                    <!-- ABC -->
+                    <g class="building" data-building="ABC">
+                        <rect x="160" y="20" width="140" height="100" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="230" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABC</text>
+                        <text x="230" y="75" text-anchor="middle" fill="#174c38" font-size="11">108-112</text>
+                    </g>
+                    <!-- ABa -->
+                    <g class="building" data-building="ABa">
+                        <rect x="320" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="380" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABa</text>
+                        <text x="380" y="75" text-anchor="middle" fill="#174c38" font-size="11">101-103</text>
+                    </g>
+                    <!-- ABb -->
+                    <g class="building" data-building="ABb">
+                        <rect x="460" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="520" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABb</text>
+                        <text x="520" y="75" text-anchor="middle" fill="#174c38" font-size="11">104-107</text>
+                    </g>
+                    <!-- ABd -->
+                    <g class="building" data-building="ABd">
+                        <rect x="20" y="140" width="200" height="100" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="120" y="180" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABd</text>
+                        <text x="120" y="200" text-anchor="middle" fill="#174c38" font-size="11">113-122</text>
+                    </g>
+                    <!-- CB -->
+                    <g class="building" data-building="CB">
+                        <rect x="240" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="320" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">CB</text>
+                        <text x="320" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-105, 201-205</text>
+                        <text x="320" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-305, 401-405</text>
+                    </g>
+                    <!-- MRI -->
+                    <g class="building" data-building="MRI">
+                        <rect x="420" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/>
+                        <text x="500" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MRI</text>
+                        <text x="500" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-107, 201-212</text>
+                        <text x="500" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-317</text>
+                    </g>
+                </svg>
+            </div>
 
             <p class="muted">
-                Map data © OpenStreetMap contributors.
+                Facility floor plan. Select a building to filter facilities.
             </p>
         </section>
 

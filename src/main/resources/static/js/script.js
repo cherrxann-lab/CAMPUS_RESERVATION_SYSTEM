@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
         await ensureCsrfToken();
         await loadSession();
         await loadFacilities();
-        initCampusMap();
+        initFacilityPlan();
     }
 
     function bindEvents() {
@@ -314,6 +314,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         adminSection.hidden = !isAdmin;
         adminLink.hidden = !isAdmin;
+
+        document.body.classList.toggle("admin-mode", isAdmin);
 
         if (user) {
             loadMyReservations();
@@ -623,31 +625,21 @@ document.addEventListener("DOMContentLoaded", function () {
         populateBuildingDropdown();
         populateRoomDropdown("");
     }
-    function initCampusMap() {
-        const container = byId("campusMap");
-        if (!container || typeof L === "undefined") return;
-        if (container._leaflet_id) return;
-
-        // Campus center (replace with your real campus coordinates).
-        const center = [14.5995, 120.9842];
-        const map = L.map(container).setView(center, 17);
-
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            maxZoom: 19,
-            attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(map);
-
-        const buildings = [
-            { name: "Main Building", coords: [14.5997, 120.9840] },
-            { name: "Computer Lab", coords: [14.5993, 120.9845] },
-            { name: "Library", coords: [14.6000, 120.9848] },
-            { name: "Gymnasium", coords: [14.5990, 120.9838] },
-            { name: "Canteen", coords: [14.5998, 120.9835] }
-        ];
-
-        buildings.forEach(function (b) {
-            L.marker(b.coords).addTo(map)
-                .bindPopup("<strong>" + b.name + "</strong>");
+    function initFacilityPlan() {
+        const plan = document.querySelector(".facility-plan");
+        if (!plan) return;
+        plan.querySelectorAll(".building").forEach(function (g) {
+            g.style.cursor = "pointer";
+            g.addEventListener("click", function () {
+                const building = g.getAttribute("data-building");
+                if (filterBuilding) {
+                    filterBuilding.value = building;
+                    populateRoomDropdown(building);
+                }
+                loadFacilities(true);
+                const facilitiesSection = byId("facilities");
+                if (facilitiesSection) facilitiesSection.scrollIntoView({ behavior: "smooth" });
+            });
         });
     }
 
