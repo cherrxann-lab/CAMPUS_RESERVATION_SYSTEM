@@ -38,26 +38,32 @@ public class DevDataSeeder implements ApplicationRunner {
 
         String hash = passwordEncoder.encode("Password123");
 
-        User admin = new User();
-        admin.setFullName("System Administrator");
-        admin.setEmail("admin@campus.edu");
-        admin.setPassword(hash);
-        admin.setRole(User.Role.ADMIN);
-        userRepository.save(admin);
+        if (userRepository.findByEmail("admin@campus.edu").isEmpty()) {
+            User admin = new User();
+            admin.setFullName("System Administrator");
+            admin.setEmail("admin@campus.edu");
+            admin.setPassword(hash);
+            admin.setRole(User.Role.ADMIN);
+            userRepository.save(admin);
+        }
 
-        User student = new User();
-        student.setFullName("Maria Santos");
-        student.setEmail("maria.santos@campus.edu");
-        student.setPassword(hash);
-        student.setRole(User.Role.STUDENT);
-        userRepository.save(student);
+        if (userRepository.findByEmail("maria.santos@campus.edu").isEmpty()) {
+            User student = new User();
+            student.setFullName("Maria Santos");
+            student.setEmail("maria.santos@campus.edu");
+            student.setPassword(hash);
+            student.setRole(User.Role.STUDENT);
+            userRepository.save(student);
+        }
 
-        User faculty = new User();
-        faculty.setFullName("Juan Dela Cruz");
-        faculty.setEmail("juan.delacruz@campus.edu");
-        faculty.setPassword(hash);
-        faculty.setRole(User.Role.FACULTY);
-        userRepository.save(faculty);
+        if (userRepository.findByEmail("juan.delacruz@campus.edu").isEmpty()) {
+            User faculty = new User();
+            faculty.setFullName("Juan Dela Cruz");
+            faculty.setEmail("juan.delacruz@campus.edu");
+            faculty.setPassword(hash);
+            faculty.setRole(User.Role.FACULTY);
+            userRepository.save(faculty);
+        }
 
         // Rooms requested for the campus.
         String[] varitaRooms = new String[25];
