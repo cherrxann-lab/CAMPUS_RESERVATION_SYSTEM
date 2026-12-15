@@ -758,30 +758,18 @@ body {
 }
 
 main {
-    height: 100vh;
-    margin-left: 250px;
-    overflow: hidden;
+    min-height: 100vh;
     background: var(--background);
 }
 
-/* Hide all dashboard panels by default. */
+/* All sections are visible; the page scrolls normally. */
 .hero,
 .section {
-    display: none;
-    height: 100vh;
-    min-height: 0;
-    margin: 0;
-    overflow-y: auto;
-    padding: 45px;
-}
-
-/* Show only the selected panel. */
-.hero.active-view {
-    display: flex;
-}
-
-.section.active-view {
     display: block;
+}
+
+.hero {
+    display: flex;
 }
 
 /* Keep the dashboard panels visually consistent. */
