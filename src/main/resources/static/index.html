@@ -579,6 +579,10 @@
                     </button>
                 </nav>
                 <div class="admin-sidebar-footer">
+                    <button type="button" class="admin-nav-item admin-nav-profile" data-tab="profile" style="margin-bottom:8px;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Profile</span>
+                    </button>
                     <span class="admin-sidebar-user" id="adminSidebarUser">Administrator</span>
                     <button type="button" class="admin-sidebar-collapse" id="adminSidebarCollapse" aria-label="Collapse sidebar">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -821,6 +825,34 @@
                     <button type="submit" class="btn submit-btn" id="saveSettings">Save Settings</button>
                     <p id="settingsMessage" class="form-message" aria-live="polite"></p>
                 </form>
+            </div>
+
+            <!-- Profile panel -->
+            <div class="admin-panel" id="adminPanelProfile" hidden>
+                <div class="admin-card">
+                    <h3 class="admin-subheading">Your Profile</h3>
+                    <p class="muted">Update your name, email, or password.</p>
+                    <form id="adminProfileForm" class="facility-form" novalidate>
+                        <div class="form-group">
+                            <label for="adminProfileName">Full Name</label>
+                            <input type="text" id="adminProfileName" name="adminProfileName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfileEmail">Email</label>
+                            <input type="email" id="adminProfileEmail" name="adminProfileEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfileCurrentPassword">Current Password</label>
+                            <input type="password" id="adminProfileCurrentPassword" name="adminProfileCurrentPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminProfileNewPassword">New Password (optional)</label>
+                            <input type="password" id="adminProfileNewPassword" name="adminProfileNewPassword" minlength="8">
+                        </div>
+                        <button type="submit" class="btn submit-btn" id="adminProfileButton">Save Profile</button>
+                        <p id="adminProfileMessage" class="form-message" aria-live="polite"></p>
+                    </form>
+                </div>
             </div>
 
             <!-- Calendar panel -->

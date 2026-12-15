@@ -67,6 +67,11 @@ document.addEventListener("DOMContentLoaded", function () {
             title: "Settings",
             description: "Configure booking policies and system preferences.",
             search: "Search settings..."
+        },
+        profile: {
+            title: "Profile",
+            description: "Update your name, email, or password.",
+            search: ""
         }
     };
 
@@ -80,7 +85,8 @@ document.addEventListener("DOMContentLoaded", function () {
         calendar: "adminPanelCalendar",
         maintenance: "adminPanelMaintenance",
         audit: "adminPanelAudit",
-        settings: "adminPanelSettings"
+        settings: "adminPanelSettings",
+        profile: "adminPanelProfile"
     };
 
     const ROLE_LABELS = {
@@ -221,6 +227,47 @@ document.addEventListener("DOMContentLoaded", function () {
         node.textContent = user && user.fullName ? user.fullName : "Administrator";
     }
 
+    async function loadAdminProfile() {
+        const user = state.user;
+        if (!user) return;
+        const name = byId("adminProfileName");
+        const email = byId("adminProfileEmail");
+        if (name) name.value = user.fullName || "";
+        if (email) email.value = user.email || "";
+        const cur = byId("adminProfileCurrentPassword");
+        const nw = byId("adminProfileNewPassword");
+        if (cur) cur.value = "";
+        if (nw) nw.value = "";
+    }
+
+    async function handleAdminProfileSubmit(event) {
+        event.preventDefault();
+        const msg = byId("adminProfileMessage");
+        const btn = byId("adminProfileButton");
+        const payload = {
+            fullName: (byId("adminProfileName").value || "").trim(),
+            email: (byId("adminProfileEmail").value || "").trim(),
+            currentPassword: byId("adminProfileCurrentPassword").value || "",
+            newPassword: (byId("adminProfileNewPassword").value || "").trim() || null
+        };
+        if (btn) btn.disabled = true;
+        if (msg) msg.textContent = "";
+        try {
+            const updated = await apiJson("/api/auth/profile", {
+                method: "PUT",
+                body: JSON.stringify(payload)
+            });
+            if (state && typeof state.setUser === "function") state.setUser(updated);
+            else if (state) state.user = updated;
+            updateSidebarUser();
+            if (msg) { msg.textContent = "Profile saved."; msg.className = "form-message success"; }
+        } catch (err) {
+            if (msg) { msg.textContent = (err && err.message) ? err.message : "Could not save profile."; msg.className = "form-message error"; }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
     function switchAdminTab(tab) {
         const key = TAB_META[tab] ? tab : "dashboard";
         admin.activeTab = key;
@@ -257,6 +304,7 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (key === "maintenance") CA.loadMaintenance();
         else if (key === "audit") CA.loadAuditLog();
         else if (key === "settings") { CA.loadSettings(); CA.loadSettingsFromDb(); }
+        else if (key === "profile") loadAdminProfile();
     }
 
     /* ===== HEADER NOTIFICATIONS ===== */
@@ -1660,6 +1708,15 @@ document.addEventListener("DOMContentLoaded", function () {
             switchAdminTab(item.getAttribute("data-tab"));
         });
     }
+
+    const adminProfileButton = byId("adminProfileButton");
+    const adminProfileForm = byId("adminProfileForm");
+    if (adminProfileForm) {
+        adminProfileForm.addEventListener("submit", handleAdminProfileSubmit);
+    }
+    document.querySelectorAll(".admin-nav-profile").forEach(function (btn) {
+        btn.addEventListener("click", function () { switchAdminTab("profile"); });
+    });
 
     const collapseBtn = byId("adminSidebarCollapse");
     if (collapseBtn) {
