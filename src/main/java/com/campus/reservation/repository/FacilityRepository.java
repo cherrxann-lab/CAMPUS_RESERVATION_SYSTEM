@@ -30,10 +30,10 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
 
     @Query("""
         SELECT f FROM Facility f
-        WHERE (:type IS NULL OR LOWER(f.type) = LOWER(:type))
-          AND (:location IS NULL OR LOWER(f.location) LIKE LOWER(CONCAT('%', :location, '%')))
-          AND (:building IS NULL OR LOWER(f.building) = LOWER(:building))
-          AND (:roomNumber IS NULL OR LOWER(f.roomNumber) = LOWER(:roomNumber))
+        WHERE (:type IS NULL OR LOWER(f.type) = LOWER(CAST(:type AS string)))
+          AND (:location IS NULL OR LOWER(f.location) LIKE LOWER(CONCAT('%', CAST(:location AS string), '%')))
+          AND (:building IS NULL OR LOWER(f.building) = LOWER(CAST(:building AS string)))
+          AND (:roomNumber IS NULL OR LOWER(f.roomNumber) = LOWER(CAST(:roomNumber AS string)))
           AND (:minCapacity IS NULL OR f.capacity >= :minCapacity)
           AND (:maxCapacity IS NULL OR f.capacity <= :maxCapacity)
           AND (:available IS NULL OR f.available = :available)
