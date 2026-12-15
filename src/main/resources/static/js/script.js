@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
         pendingReservation: false
     };
     let calMonthOffset = 0;
+    let userCalMonthOffset = 0;
 
     const byId = function (id) {
         return document.getElementById(id);
@@ -63,6 +64,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const submitButton = reservationForm.querySelector("button[type='submit']");
 
     const myReservationsSection = byId("my-reservations");
+    const myCalendarSection = byId("my-calendar");
+    const myCalendarLink = byId("myCalendarLink");
+    const userCalendar = byId("userCalendar");
+    const userCalMonthLabel = byId("userCalMonthLabel");
+    const userCalPrev = byId("userCalPrev");
+    const userCalNext = byId("userCalNext");
     const notificationsSection = byId("notifications");
     const profileSection = byId("profile");
     const profileLink = byId("profileLink");
@@ -274,6 +281,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (window.location.hash === "#account") {
                 openAuthModal("login");
             }
+            if (window.location.hash === "#my-calendar" && state.user) {
+                loadUserCalendar();
+            }
         });
 
         document.addEventListener("keydown", function (event) {
@@ -309,6 +319,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (calPrev) calPrev.addEventListener("click", function () { calMonthOffset--; loadCalendar(); });
         if (calNext) calNext.addEventListener("click", function () { calMonthOffset++; loadCalendar(); });
+        if (userCalPrev) userCalPrev.addEventListener("click", function () { userCalMonthOffset--; loadUserCalendar(); });
+        if (userCalNext) userCalNext.addEventListener("click", function () { userCalMonthOffset++; loadUserCalendar(); });
         if (calStatusFilter) calStatusFilter.addEventListener("change", loadCalendar);
         if (exportCsv) {
             exportCsv.addEventListener("click", async function () {
@@ -535,8 +547,18 @@ document.addEventListener("DOMContentLoaded", function () {
         myReservationsSection.hidden = !user;
         myReservationsLink.hidden = !user;
 
+        if (myCalendarSection) {
+            myCalendarSection.hidden = !user;
+        }
+        if (myCalendarLink) {
+            myCalendarLink.hidden = !user;
+        }
+
         if (profileSection) {
             profileSection.hidden = !user;
+        }
+        if (user && myCalendarSection && !myCalendarSection.hidden) {
+            loadUserCalendar();
         }
         if (profileLink) {
             profileLink.hidden = !user;
@@ -1162,6 +1184,66 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /* ===== MY RESERVATIONS ===== */
+
+    async function loadUserCalendar() {
+        if (!userCalendar || !state.user) {
+            return;
+        }
+        userCalendar.replaceChildren();
+        const now = new Date();
+        const view = new Date(now.getFullYear(), now.getMonth() + userCalMonthOffset, 1);
+        if (userCalMonthLabel) userCalMonthLabel.textContent = view.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        const startOfMonth = new Date(view.getFullYear(), view.getMonth(), 1);
+        const endOfMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0);
+        let reservations = [];
+        try {
+            reservations = await apiJson("/api/reservations/mine");
+        } catch (e) {
+            userCalendar.textContent = "Unable to load reservations.";
+            return;
+        }
+        const table = document.createElement("table");
+        table.className = "admin-table";
+        const head = document.createElement("thead");
+        head.innerHTML = "<tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>";
+        table.appendChild(head);
+        const body = document.createElement("tbody");
+        let row = document.createElement("tr");
+        const firstDay = startOfMonth.getDay();
+        for (let i = 0; i < firstDay; i++) {
+            row.appendChild(document.createElement("td"));
+        }
+        for (let day = 1; day <= endOfMonth.getDate(); day++) {
+            if (row.children.length === 7) {
+                body.appendChild(row);
+                row = document.createElement("tr");
+            }
+            const cellTd = document.createElement("td");
+            const dateStr = view.getFullYear() + "-" + String(view.getMonth() + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+            const dayRes = reservations.filter(function (r) { return (r.startTime || "").startsWith(dateStr); });
+            const label = document.createElement("div");
+            label.textContent = day;
+            label.style.fontWeight = "bold";
+            cellTd.appendChild(label);
+            dayRes.forEach(function (r) {
+                const badge = document.createElement("div");
+                badge.className = "status-badge status-" + String(r.status).toLowerCase();
+                badge.textContent = (r.facilityName || "") + " " + formatTime(r.startTime);
+                badge.style.fontSize = "0.7rem";
+                badge.style.marginTop = "2px";
+                badge.style.cursor = "pointer";
+                badge.addEventListener("click", function () {
+                    alert("Reservation #" + r.id + "\n" + (r.facilityName || "") + "\n" + formatDateTime(r.startTime) + " - " + formatTime(r.endTime) + "\nStatus: " + r.status);
+                });
+                cellTd.appendChild(badge);
+            });
+            row.appendChild(cellTd);
+        }
+        while (row.children.length < 7) row.appendChild(document.createElement("td"));
+        body.appendChild(row);
+        table.appendChild(body);
+        userCalendar.appendChild(table);
+    }
 
     async function loadMyReservations() {
         if (!state.user) {

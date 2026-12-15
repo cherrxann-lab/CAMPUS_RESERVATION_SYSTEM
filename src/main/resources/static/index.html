@@ -58,6 +58,7 @@
                 <span>Contact</span>
             </a>
             <a href="#my-reservations" id="myReservationsLink" class="nav-link nav-account-link" hidden>My Reservations</a>
+            <a href="#my-calendar" id="myCalendarLink" class="nav-link nav-account-link" hidden>My Calendar</a>
             <a href="#profile" id="profileLink" class="nav-link nav-account-link" hidden>Profile</a>
             <a href="#admin" id="adminLink" class="nav-link nav-account-link" hidden>Admin</a>
         </nav>
@@ -519,6 +520,21 @@
 
             <div id="myReservationsList" class="reservation-list"></div>
             <p id="myReservationsMessage" class="form-message" aria-live="polite"></p>
+        </section>
+
+        <!-- My Calendar Section -->
+        <section id="my-calendar" class="section my-calendar-section" hidden>
+            <p class="subtitle">YOUR SCHEDULE</p>
+            <h2>My Calendar</h2>
+            <p class="section-description">
+                View your reservations on a calendar.
+            </p>
+            <div class="admin-filter-row">
+                <button type="button" class="btn btn-small" id="userCalPrev">Previous</button>
+                <span id="userCalMonthLabel"></span>
+                <button type="button" class="btn btn-small" id="userCalNext">Next</button>
+            </div>
+            <div id="userCalendar" class="table-wrap"></div>
         </section>
 
         <!-- Notifications Section -->
