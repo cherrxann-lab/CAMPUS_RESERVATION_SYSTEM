@@ -70,6 +70,7 @@ body {
     min-height: 570px;
     display: flex;
     align-items: center;
+    justify-content: center;
     padding: 90px 10%;
     color: var(--white);
     background:
@@ -693,7 +694,7 @@ body {
 /* ===== FIXED DASHBOARD LAYOUT ===== */
 
 body {
-    overflow: hidden;
+    overflow: auto;
 }
 
 .navbar {
@@ -759,6 +760,7 @@ body {
 
 main {
     min-height: 100vh;
+    margin-left: 250px;
     background: var(--background);
 }
 
