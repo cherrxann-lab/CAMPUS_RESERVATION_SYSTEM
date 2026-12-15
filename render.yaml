@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: campus-reservation-system
+    runtime: java
+    buildCommand: mvn -DskipTests package
+    startCommand: java -jar target/*.jar
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: local
+      - key: JAVA_VERSION
+        value: "24"
