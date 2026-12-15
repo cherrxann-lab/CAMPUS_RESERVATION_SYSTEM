@@ -735,7 +735,13 @@ body.admin-mode #facilities,
 body.admin-mode #map,
 body.admin-mode #account,
 body.admin-mode #reservation,
-body.admin-mode #my-reservations {
+body.admin-mode #my-reservations,
+body.admin-mode #profile {
+    display: none;
+}
+
+/* In admin mode the public nav links point to hidden sections; hide them. */
+body.admin-mode nav a:not(#adminLink) {
     display: none;
 }
 
