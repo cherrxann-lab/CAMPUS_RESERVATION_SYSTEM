@@ -95,6 +95,16 @@ public class SecurityConfig {
                         .permitAll()
                         // Facility writes and user administration.
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Equipment writes are admin-only; browsing is public.
+                        .requestMatchers(HttpMethod.GET, "/api/equipment/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/equipment/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/equipment/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/equipment/**")
+                        .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/facilities/**")
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/facilities/**")

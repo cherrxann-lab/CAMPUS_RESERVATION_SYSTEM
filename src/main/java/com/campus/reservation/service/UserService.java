@@ -32,4 +32,18 @@ public class UserService {
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
+
+    @org.springframework.transaction.annotation.Transactional
+    public User promoteToAdmin(Long id) {
+        User user = findUserById(id);
+        user.setRole(User.Role.ADMIN);
+        return userRepository.save(user);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public User setRole(Long id, User.Role role) {
+        User user = findUserById(id);
+        user.setRole(role);
+        return userRepository.save(user);
+    }
 }

@@ -24,6 +24,9 @@
         </nav>
 
         <div class="nav-auth" id="navAuth">
+            <button type="button" class="btn btn-small btn-ghost" id="notificationBell" hidden>
+                Notifications <span id="notificationCount" class="badge">0</span>
+            </button>
             <a href="#account" class="btn btn-small" id="navLoginLink">Log in</a>
             <div class="nav-user-box" id="navUserBox" hidden>
                 <span class="nav-user" id="navUserName"></span>
@@ -56,6 +59,14 @@
             <p class="section-description">
                 Discover the spaces available for your campus activities.
             </p>
+
+            <div class="facility-filters" id="facilityFilters">
+                <input type="text" id="filterType" placeholder="Type (e.g. LABORATORY)">
+                <input type="text" id="filterLocation" placeholder="Location">
+                <input type="number" id="filterMinCapacity" placeholder="Min capacity" min="1">
+                <label><input type="checkbox" id="filterAvailable"> Available only</label>
+                <button type="button" class="btn btn-small" id="applyFilters">Apply</button>
+            </div>
 
             <div class="facility-container" id="facilityContainer">
                 <p>Loading campus facilities...</p>
@@ -262,6 +273,9 @@
 
             <div id="myReservationsList" class="reservation-list"></div>
             <p id="myReservationsMessage" class="form-message" aria-live="polite"></p>
+
+            <h3 class="admin-subheading">Notifications</h3>
+            <div id="notificationsList" class="reservation-list"></div>
         </section>
 
         <!-- Admin Section -->
@@ -274,6 +288,9 @@
 
             <div id="adminReservations" class="table-wrap"></div>
             <p id="adminMessage" class="form-message" aria-live="polite"></p>
+
+            <h3 class="admin-subheading">Usage Analytics</h3>
+            <div id="adminAnalytics" class="table-wrap"></div>
 
             <h2 class="admin-subheading">Facility Management</h2>
             <p class="section-description">

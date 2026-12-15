@@ -29,6 +29,7 @@ import com.campus.reservation.model.User;
 import com.campus.reservation.repository.FacilityRepository;
 import com.campus.reservation.repository.ReservationRepository;
 import com.campus.reservation.repository.UserRepository;
+import com.campus.reservation.service.NotificationService;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
@@ -41,6 +42,9 @@ class ReservationServiceTest {
 
     @Mock
     private FacilityRepository facilityRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private ReservationService reservationService;

@@ -124,6 +124,65 @@ public class ReservationController {
                 reservationService.cancel(id, principal.getId()));
     }
 
+    @PostMapping("/{id}/checkin")
+    public ReservationResponseDTO checkIn(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+
+        boolean isAdmin = principal.getRole()
+                == com.campus.reservation.model.User.Role.ADMIN;
+        return ReservationResponseDTO.fromEntity(
+                reservationService.checkIn(id, principal.getId(), isAdmin));
+    }
+
+    @PostMapping("/recurring")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<ReservationResponseDTO> createRecurring(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody RecurringRequest request) {
+
+        List<Reservation> created = reservationService.createRecurring(
+                principal.getId(),
+                request.getFacilityId(),
+                request.getStartTime(),
+                request.getEndTime(),
+                request.getPurpose(),
+                request.getRecurrenceRule(),
+                request.getUntil());
+
+        return created.stream()
+                .map(ReservationResponseDTO::fromEntity)
+                .toList();
+    }
+
+    public static class RecurringRequest {
+
+        @jakarta.validation.constraints.NotNull
+        private Long facilityId;
+        @jakarta.validation.constraints.NotNull
+        private java.time.LocalDateTime startTime;
+        @jakarta.validation.constraints.NotNull
+        private java.time.LocalDateTime endTime;
+        @jakarta.validation.constraints.NotBlank
+        private String purpose;
+        private String recurrenceRule;
+        @jakarta.validation.constraints.NotNull
+        private java.time.LocalDateTime until;
+
+        public Long getFacilityId() { return facilityId; }
+        public void setFacilityId(Long facilityId) { this.facilityId = facilityId; }
+        public java.time.LocalDateTime getStartTime() { return startTime; }
+        public void setStartTime(java.time.LocalDateTime startTime) { this.startTime = startTime; }
+        public java.time.LocalDateTime getEndTime() { return endTime; }
+        public void setEndTime(java.time.LocalDateTime endTime) { this.endTime = endTime; }
+        public String getPurpose() { return purpose; }
+        public void setPurpose(String purpose) { this.purpose = purpose; }
+        public String getRecurrenceRule() { return recurrenceRule; }
+        public void setRecurrenceRule(String recurrenceRule) { this.recurrenceRule = recurrenceRule; }
+        public java.time.LocalDateTime getUntil() { return until; }
+        public void setUntil(java.time.LocalDateTime until) { this.until = until; }
+    }
+
     private static List<ReservationResponseDTO> toDtos(List<Reservation> reservations) {
         return reservations.stream()
                 .map(ReservationResponseDTO::fromEntity)

@@ -1,6 +1,8 @@
 package com.campus.reservation.controller;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -10,11 +12,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.campus.reservation.dto.ReservationResponseDTO;
 import com.campus.reservation.model.Facility;
+import com.campus.reservation.model.Reservation;
 import com.campus.reservation.service.FacilityService;
+import com.campus.reservation.service.ReservationService;
 
 import jakarta.validation.Valid;
 
@@ -23,19 +29,66 @@ import jakarta.validation.Valid;
 public class FacilityController {
 
     private final FacilityService facilityService;
+    private final ReservationService reservationService;
 
-    public FacilityController(FacilityService facilityService) {
+    public FacilityController(
+            FacilityService facilityService,
+            ReservationService reservationService) {
         this.facilityService = facilityService;
+        this.reservationService = reservationService;
     }
 
     @GetMapping
-    public List<Facility> getAllFacilities() {
-        return facilityService.getAllFacilities();
+    public List<Facility> getAllFacilities(
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String building,
+            @RequestParam(required = false) Integer minCapacity,
+            @RequestParam(required = false) Integer maxCapacity,
+            @RequestParam(required = false) Boolean available,
+            @RequestParam(required = false) List<Long> equipment) {
+
+        List<Facility> result = facilityService.searchFacilities(
+                type, location, building, minCapacity, maxCapacity, available);
+
+        if (equipment != null && !equipment.isEmpty()) {
+            result = result.stream()
+                    .filter(f -> f.getEquipment().stream()
+                            .anyMatch(e -> equipment.contains(e.getId())))
+                    .toList();
+        }
+        return result;
     }
 
     @GetMapping("/{id}")
     public Facility getFacilityById(@PathVariable Long id) {
         return facilityService.getFacilityById(id);
+    }
+
+    /** Real-time availability: booked slots for a facility on a date. */
+    @GetMapping("/{id}/availability")
+    public Map<String, Object> getAvailability(
+            @PathVariable Long id,
+            @RequestParam(required = false) String date) {
+
+        LocalDate target = (date == null || date.isBlank())
+                ? LocalDate.now()
+                : LocalDate.parse(date);
+
+        List<Reservation> booked = reservationService.getBookedSlots(id, target);
+
+        List<Map<String, Object>> slots = booked.stream()
+                .map(r -> Map.<String, Object>of(
+                        "reservationId", r.getId(),
+                        "start", r.getStartTime().toString(),
+                        "end", r.getEndTime().toString(),
+                        "status", r.getStatus().name()))
+                .toList();
+
+        return Map.of(
+                "facilityId", id,
+                "date", target.toString(),
+                "bookedSlots", slots);
     }
 
     @PostMapping
@@ -50,6 +103,15 @@ public class FacilityController {
             @Valid @RequestBody Facility updatedFacility) {
 
         return facilityService.updateFacility(id, updatedFacility);
+    }
+
+    /** Link equipment to a facility. */
+    @PutMapping("/{id}/equipment")
+    public Facility setEquipment(
+            @PathVariable Long id,
+            @RequestBody List<Long> equipmentIds) {
+
+        return facilityService.setEquipment(id, equipmentIds);
     }
 
     @DeleteMapping("/{id}")

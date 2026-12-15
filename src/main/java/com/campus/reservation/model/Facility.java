@@ -45,6 +45,27 @@ public class Facility {
     @Column(nullable = false)
     private boolean available = true;
 
+    // Location detail used for maps and filtering.
+    @Size(max = 255, message = "Building must be 255 characters or fewer")
+    private String building;
+
+    private Integer floor;
+
+    @Size(max = 50, message = "Room number must be 50 characters or fewer")
+    private String roomNumber;
+
+    // Comma-separated accessibility features, e.g. "wheelchair,ramp,elevator".
+    @Size(max = 500, message = "Accessibility features must be 500 characters or fewer")
+    private String accessibilityFeatures;
+
+    // Equipment available in this facility.
+    @jakarta.persistence.ManyToMany(fetch = jakarta.persistence.FetchType.LAZY)
+    @jakarta.persistence.JoinTable(
+            name = "facility_equipment",
+            joinColumns = @jakarta.persistence.JoinColumn(name = "facility_id"),
+            inverseJoinColumns = @jakarta.persistence.JoinColumn(name = "equipment_id"))
+    private java.util.Set<Equipment> equipment = new java.util.HashSet<>();
+
     public Facility() {
     }
 
@@ -98,5 +119,45 @@ public class Facility {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public String getBuilding() {
+        return building;
+    }
+
+    public void setBuilding(String building) {
+        this.building = building;
+    }
+
+    public Integer getFloor() {
+        return floor;
+    }
+
+    public void setFloor(Integer floor) {
+        this.floor = floor;
+    }
+
+    public String getRoomNumber() {
+        return roomNumber;
+    }
+
+    public void setRoomNumber(String roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+
+    public String getAccessibilityFeatures() {
+        return accessibilityFeatures;
+    }
+
+    public void setAccessibilityFeatures(String accessibilityFeatures) {
+        this.accessibilityFeatures = accessibilityFeatures;
+    }
+
+    public java.util.Set<Equipment> getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(java.util.Set<Equipment> equipment) {
+        this.equipment = equipment;
     }
 }

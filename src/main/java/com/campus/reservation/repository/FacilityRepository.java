@@ -1,5 +1,6 @@
 package com.campus.reservation.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,4 +21,21 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Facility f WHERE f.id = :id")
     Optional<Facility> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("""
+        SELECT f FROM Facility f
+        WHERE (:type IS NULL OR LOWER(f.type) = LOWER(:type))
+          AND (:location IS NULL OR LOWER(f.location) LIKE LOWER(CONCAT('%', :location, '%')))
+          AND (:building IS NULL OR LOWER(f.building) = LOWER(:building))
+          AND (:minCapacity IS NULL OR f.capacity >= :minCapacity)
+          AND (:maxCapacity IS NULL OR f.capacity <= :maxCapacity)
+          AND (:available IS NULL OR f.available = :available)
+        """)
+    List<Facility> search(
+            @Param("type") String type,
+            @Param("location") String location,
+            @Param("building") String building,
+            @Param("minCapacity") Integer minCapacity,
+            @Param("maxCapacity") Integer maxCapacity,
+            @Param("available") Boolean available);
 }

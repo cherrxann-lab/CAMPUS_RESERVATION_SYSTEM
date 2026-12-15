@@ -25,7 +25,9 @@ public class Reservation {
         PENDING,
         APPROVED,
         REJECTED,
-        CANCELLED
+        CANCELLED,
+        CHECKED_IN,
+        NO_SHOW
     }
 
     @Id
@@ -65,6 +67,24 @@ public class Reservation {
     @Column(length = 1000)
     @Size(max = 1000, message = "Decision reason must be 1000 characters or fewer")
     private String decisionReason;
+
+    // Check-in tracking.
+    @Column(nullable = false)
+    private boolean checkedIn = false;
+
+    @Column(name = "checked_in_at")
+    private LocalDateTime checkedInAt;
+
+    // Recurring booking support.
+    @Size(max = 50, message = "Recurrence rule must be 50 characters or fewer")
+    private String recurrenceRule; // e.g. NONE, DAILY, WEEKLY, MONTHLY
+
+    @Column(name = "recurrence_end")
+    private LocalDateTime recurrenceEnd;
+
+    @Size(max = 64, message = "Recurrence group id must be 64 characters or fewer")
+    @Column(name = "recurrence_group_id")
+    private String recurrenceGroupId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -143,5 +163,45 @@ public class Reservation {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isCheckedIn() {
+        return checkedIn;
+    }
+
+    public void setCheckedIn(boolean checkedIn) {
+        this.checkedIn = checkedIn;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
+    }
+
+    public String getRecurrenceRule() {
+        return recurrenceRule;
+    }
+
+    public void setRecurrenceRule(String recurrenceRule) {
+        this.recurrenceRule = recurrenceRule;
+    }
+
+    public LocalDateTime getRecurrenceEnd() {
+        return recurrenceEnd;
+    }
+
+    public void setRecurrenceEnd(LocalDateTime recurrenceEnd) {
+        this.recurrenceEnd = recurrenceEnd;
+    }
+
+    public String getRecurrenceGroupId() {
+        return recurrenceGroupId;
+    }
+
+    public void setRecurrenceGroupId(String recurrenceGroupId) {
+        this.recurrenceGroupId = recurrenceGroupId;
     }
 }

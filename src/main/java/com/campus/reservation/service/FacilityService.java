@@ -6,16 +6,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.campus.reservation.exception.ResourceNotFoundException;
+import com.campus.reservation.model.Equipment;
 import com.campus.reservation.model.Facility;
+import com.campus.reservation.repository.EquipmentRepository;
 import com.campus.reservation.repository.FacilityRepository;
 
 @Service
 public class FacilityService {
 
     private final FacilityRepository facilityRepository;
+    private final EquipmentRepository equipmentRepository;
 
-    public FacilityService(FacilityRepository facilityRepository) {
+    public FacilityService(
+            FacilityRepository facilityRepository,
+            EquipmentRepository equipmentRepository) {
         this.facilityRepository = facilityRepository;
+        this.equipmentRepository = equipmentRepository;
     }
 
     public List<Facility> getAllFacilities() {
@@ -46,6 +52,44 @@ public class FacilityService {
         facility.setCapacity(updatedFacility.getCapacity());
         facility.setAvailable(updatedFacility.isAvailable());
 
+        return facilityRepository.save(facility);
+    }
+
+    public List<Facility> searchFacilities(
+            String type,
+            String location,
+            String building,
+            Integer minCapacity,
+            Integer maxCapacity,
+            Boolean available) {
+
+        return facilityRepository.search(
+                type, location, building, minCapacity, maxCapacity, available);
+    }
+
+    public List<Facility> filterByEquipment(List<Long> equipmentIds) {
+        List<Facility> all = facilityRepository.findAll();
+        if (equipmentIds == null || equipmentIds.isEmpty()) {
+            return all;
+        }
+        return all.stream()
+                .filter(f -> f.getEquipment().stream()
+                        .anyMatch(e -> equipmentIds.contains(e.getId())))
+                .toList();
+    }
+
+    @Transactional
+    public Facility setEquipment(Long facilityId, List<Long> equipmentIds) {
+        Facility facility = getFacilityById(facilityId);
+        facility.getEquipment().clear();
+        if (equipmentIds != null) {
+            for (Long eid : equipmentIds) {
+                Equipment equipment = equipmentRepository.findById(eid)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Equipment", "id", eid));
+                facility.getEquipment().add(equipment);
+            }
+        }
         return facilityRepository.save(facility);
     }
 

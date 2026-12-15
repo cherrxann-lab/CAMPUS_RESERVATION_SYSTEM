@@ -45,6 +45,9 @@ public class User {
 
     public enum Role {
         STUDENT,
+        FACULTY,
+        STAFF,
+        DEPARTMENT_COORDINATOR,
         ADMIN
     }
 

@@ -40,6 +40,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const formMessage = byId("formMessage");
     const reservationDate = byId("reservationDate");
     const facilityContainer = byId("facilityContainer");
+    const filterType = byId("filterType");
+    const filterLocation = byId("filterLocation");
+    const filterMinCapacity = byId("filterMinCapacity");
+    const filterAvailable = byId("filterAvailable");
+    const applyFilters = byId("applyFilters");
     const facilitySelect = byId("facility");
     const bookingNote = byId("bookingNote");
     const submitButton = reservationForm.querySelector("button[type='submit']");
@@ -54,6 +59,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const adminReservations = byId("adminReservations");
     const adminMessage = byId("adminMessage");
     const adminFacilities = byId("adminFacilities");
+    const adminAnalytics = byId("adminAnalytics");
+    const notificationBell = byId("notificationBell");
+    const notificationCount = byId("notificationCount");
+    const notificationsList = byId("notificationsList");
 
     const facilityForm = byId("facilityForm");
     const facilityName = byId("facilityName");
@@ -86,6 +95,12 @@ document.addEventListener("DOMContentLoaded", function () {
         navLogoutButton.addEventListener("click", handleLogout);
         reservationForm.addEventListener("submit", handleReservation);
         facilityForm.addEventListener("submit", handleFacilityCreate);
+        applyFilters.addEventListener("click", function () {
+            loadFacilities(true);
+        });
+        notificationBell.addEventListener("click", function () {
+            document.getElementById("my-reservations").scrollIntoView();
+        });
     }
 
     /* ===== CSRF ===== */
@@ -243,15 +258,19 @@ document.addEventListener("DOMContentLoaded", function () {
         myReservationsSection.hidden = !user;
         myReservationsLink.hidden = !user;
 
+        notificationBell.hidden = !user;
+
         adminSection.hidden = !isAdmin;
         adminLink.hidden = !isAdmin;
 
         if (user) {
             loadMyReservations();
+            loadNotifications();
 
             if (isAdmin) {
                 loadAdminReservations();
                 renderAdminFacilities();
+                loadAnalytics();
             }
         } else {
             myReservationsList.replaceChildren();
@@ -375,9 +394,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* ===== FACILITIES ===== */
 
-    async function loadFacilities() {
+    async function loadFacilities(filtered) {
         try {
-            const facilities = await apiJson("/api/facilities");
+            let path = "/api/facilities";
+            if (filtered) {
+                const params = new URLSearchParams();
+                if (filterType.value.trim()) params.set("type", filterType.value.trim());
+                if (filterLocation.value.trim()) params.set("location", filterLocation.value.trim());
+                if (filterMinCapacity.value) params.set("minCapacity", filterMinCapacity.value);
+                if (filterAvailable.checked) params.set("available", "true");
+                const qs = params.toString();
+                if (qs) path += "?" + qs;
+            }
+            const facilities = await apiJson(path);
 
             state.facilities = facilities;
             displayFacilities(facilities);
@@ -435,6 +464,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? "Available for requests"
                 : "Currently unavailable";
 
+            const availButton = document.createElement("button");
+            availButton.type = "button";
+            availButton.className = "btn btn-small btn-ghost";
+            availButton.textContent = "View availability";
+            availButton.addEventListener("click", async function () {
+                try {
+                    const data = await apiJson(
+                        "/api/facilities/" + facility.id + "/availability"
+                    );
+                    const count = (data.bookedSlots || []).length;
+                    alert(facility.name + " on " + data.date +
+                        ": " + count + " booked slot(s).");
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
             const reserveLink = document.createElement("a");
             reserveLink.href = state.user ? "#reservation" : "#account";
             reserveLink.textContent = state.user
@@ -456,6 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 location,
                 capacity,
                 availability,
+                availButton,
                 reserveLink
             );
 
@@ -670,6 +717,25 @@ document.addEventListener("DOMContentLoaded", function () {
             item.appendChild(rejectionReason);
         }
 
+        if (reservation.status === "APPROVED") {
+            const checkinButton = document.createElement("button");
+            checkinButton.type = "button";
+            checkinButton.className = "btn btn-small";
+            checkinButton.textContent = "Check in";
+            checkinButton.addEventListener("click", async function () {
+                try {
+                    await apiJson("/api/reservations/" + reservation.id + "/checkin", {
+                        method: "POST"
+                    });
+                    showMessage(myReservationsMessage, "Checked in.", true);
+                    await loadMyReservations();
+                } catch (error) {
+                    showMessage(myReservationsMessage, error.message, false);
+                }
+            });
+            item.appendChild(checkinButton);
+        }
+
         const cancellable = (reservation.status === "PENDING" ||
             reservation.status === "APPROVED");
 
@@ -718,7 +784,77 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    /* ===== NOTIFICATIONS ===== */
+
+    async function loadNotifications() {
+        if (!state.user) {
+            return;
+        }
+
+        try {
+            const list = await apiJson("/api/notifications");
+            const count = await apiJson("/api/notifications/unread-count");
+            notificationCount.textContent = count.count || 0;
+            renderNotifications(list);
+        } catch (error) {
+            notificationsList.replaceChildren();
+        }
+    }
+
+    function renderNotifications(list) {
+        notificationsList.replaceChildren();
+
+        if (!list || list.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "No notifications yet.";
+            notificationsList.appendChild(empty);
+            return;
+        }
+
+        list.forEach(function (n) {
+            const item = document.createElement("article");
+            item.className = "reservation-item";
+
+            const msg = document.createElement("p");
+            msg.textContent = n.message;
+            const meta = document.createElement("p");
+            meta.className = "muted";
+            meta.textContent = n.type + " · " + formatDateTime(n.createdAt);
+
+            item.append(msg, meta);
+
+            if (!n.read) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-small";
+                btn.textContent = "Mark read";
+                btn.addEventListener("click", async function () {
+                    await apiJson("/api/notifications/" + n.id + "/read", {
+                        method: "POST"
+                    });
+                    await loadNotifications();
+                });
+                item.appendChild(btn);
+            }
+
+            notificationsList.appendChild(item);
+        });
+    }
+
     /* ===== ADMIN ===== */
+
+    async function loadAnalytics() {
+        try {
+            const data = await apiJson("/api/admin/analytics");
+            adminAnalytics.replaceChildren();
+            const pre = document.createElement("pre");
+            pre.textContent = JSON.stringify(data, null, 2);
+            adminAnalytics.appendChild(pre);
+        } catch (error) {
+            adminAnalytics.replaceChildren();
+        }
+    }
 
     async function loadAdminReservations() {
         try {
