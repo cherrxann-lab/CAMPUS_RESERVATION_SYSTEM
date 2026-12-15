@@ -8,9 +8,12 @@ public class UserResponseDTO {
     private String fullName;
     private String email;
     private User.Role role;
+    private boolean active = true;
 
     public static UserResponseDTO fromEntity(User user) {
-        return of(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        UserResponseDTO dto = of(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        dto.setActive(user.isActive());
+        return dto;
     }
 
     public static UserResponseDTO of(
@@ -56,5 +59,13 @@ public class UserResponseDTO {
 
     public void setRole(User.Role role) {
         this.role = role;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

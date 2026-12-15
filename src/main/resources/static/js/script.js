@@ -3,14 +3,22 @@ document.addEventListener("DOMContentLoaded", function () {
         user: null,
         facilities: [],
         csrfToken: null,
-        csrfHeader: "X-XSRF-TOKEN"
+        csrfHeader: "X-XSRF-TOKEN",
+        pendingReservation: false
     };
+    let calMonthOffset = 0;
 
     const byId = function (id) {
         return document.getElementById(id);
     };
 
     const navLoginLink = byId("navLoginLink");
+    const navSignUpButton = byId("navSignUpButton");
+    const navToggle = byId("navToggle");
+    const siteNavbar = byId("siteNavbar");
+    const heroReserveButton = byId("heroReserveButton");
+    const accountModal = byId("account");
+    const accountCloseButton = byId("accountCloseButton");
     const navUserBox = byId("navUserBox");
     const navUserName = byId("navUserName");
     const navLogoutButton = byId("navLogoutButton");
@@ -41,6 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const formMessage = byId("formMessage");
     const reservationDate = byId("reservationDate");
     const facilityContainer = byId("facilityContainer");
+    const landingStats = byId("landingStats");
     const filterType = byId("filterType");
     const filterLocation = byId("filterLocation");
     const filterBuilding = byId("filterBuilding");
@@ -120,6 +129,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const reportStats = byId("reportStats");
     const reportTable = byId("reportTable");
 
+    const adminPanelCalendar = byId("adminPanelCalendar");
+    const adminPanelMaintenance = byId("adminPanelMaintenance");
+    const adminPanelAudit = byId("adminPanelAudit");
+    const calPrev = byId("calPrev");
+    const calNext = byId("calNext");
+    const calMonthLabel = byId("calMonthLabel");
+    const calStatusFilter = byId("calStatusFilter");
+    const adminCalendar = byId("adminCalendar");
+    const maintenanceForm = byId("maintenanceForm");
+    const maintenanceFacility = byId("maintenanceFacility");
+    const maintenancePriority = byId("maintenancePriority");
+    const maintenanceDescription = byId("maintenanceDescription");
+    const maintenanceStart = byId("maintenanceStart");
+    const maintenanceEnd = byId("maintenanceEnd");
+    const maintenanceStatus = byId("maintenanceStatus");
+    const maintenanceButton = byId("maintenanceButton");
+    const maintenanceMessage = byId("maintenanceMessage");
+    const adminMaintenance = byId("adminMaintenance");
+    const adminAudit = byId("adminAudit");
+
     const facilityForm = byId("facilityForm");
     const facilityName = byId("facilityName");
     const facilityType = byId("facilityType");
@@ -150,6 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
         await loadFacilities();
         initFacilityPlan();
         applySettings();
+        setActiveNav(window.location.hash || "#home");
         if (!window.location.hash) window.scrollTo(0, 0);
     }
 
@@ -157,6 +187,73 @@ document.addEventListener("DOMContentLoaded", function () {
         loginForm.addEventListener("submit", handleLogin);
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
+
+        if (navSignUpButton) {
+            navSignUpButton.addEventListener("click", function () {
+                openAuthModal("register");
+            });
+        }
+
+        if (navLoginLink) {
+            navLoginLink.addEventListener("click", function (event) {
+                event.preventDefault();
+                openAuthModal("login");
+            });
+        }
+
+        if (heroReserveButton) {
+            heroReserveButton.addEventListener("click", function (event) {
+                if (!state.user) {
+                    event.preventDefault();
+                    state.pendingReservation = true;
+                    openAuthModal("login");
+                }
+            });
+        }
+
+        if (accountCloseButton) {
+            accountCloseButton.addEventListener("click", closeAuthModal);
+        }
+
+        if (accountModal) {
+            accountModal.addEventListener("click", function (event) {
+                if (event.target === accountModal) closeAuthModal();
+            });
+        }
+
+        if (navToggle) {
+            navToggle.addEventListener("click", function () {
+                const open = siteNavbar.classList.toggle("nav-open");
+                navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+        }
+
+        document.querySelectorAll(".navbar nav a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                if (siteNavbar) siteNavbar.classList.remove("nav-open");
+                if (navToggle) navToggle.setAttribute("aria-expanded", "false");
+            });
+        });
+
+        document.addEventListener("click", function (event) {
+            const link = event.target.closest && event.target.closest('a[href="#account"]');
+            if (!link) return;
+            event.preventDefault();
+            openAuthModal("login");
+        });
+
+        window.addEventListener("hashchange", function () {
+            setActiveNav(window.location.hash);
+            if (siteNavbar) siteNavbar.classList.remove("nav-open");
+            if (navToggle) navToggle.setAttribute("aria-expanded", "false");
+            if (window.location.hash === "#account") {
+                openAuthModal("login");
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeAuthModal();
+        });
         reservationForm.addEventListener("submit", handleReservation);
         facilityForm.addEventListener("submit", handleFacilityCreate);
         applyFilters.addEventListener("click", async function () {
@@ -194,20 +291,32 @@ document.addEventListener("DOMContentLoaded", function () {
                 adminPanelUsers.hidden = tab !== "users";
                 adminPanelCampusMap.hidden = tab !== "campusmap";
                 adminPanelReports.hidden = tab !== "reports";
+                adminPanelCalendar.hidden = tab !== "calendar";
+                adminPanelMaintenance.hidden = tab !== "maintenance";
+                adminPanelAudit.hidden = tab !== "audit";
                 adminPanelSettings.hidden = tab !== "settings";
-                const tabNames = { dashboard: "Dashboard", reservations: "Reservations", facilities: "Facilities", users: "Users", campusmap: "Campus Map", reports: "Reports", settings: "Settings" };
+                const tabNames = { dashboard: "Dashboard", reservations: "Reservations", facilities: "Facilities", users: "Users", campusmap: "Campus Map", calendar: "Calendar", maintenance: "Maintenance", audit: "Audit Log", reports: "Reports", settings: "Settings" };
                 if (adminBreadcrumb) adminBreadcrumb.textContent = tabNames[tab] || tab;
                 if (tab === "users") loadAdminUsers();
                 if (tab === "dashboard") loadDashboard();
                 if (tab === "campusmap") initAdminMap();
+                if (tab === "calendar") loadCalendar();
+                if (tab === "maintenance") loadMaintenance();
+                if (tab === "audit") loadAuditLog();
                 if (tab === "reports") loadReports();
-                if (tab === "settings") loadSettings();
+                if (tab === "settings") { loadSettings(); loadSettingsFromDb(); }
             });
         }
 
         if (facultyForm) {
             facultyForm.addEventListener("submit", handleCreateFaculty);
         }
+        if (maintenanceForm) {
+            maintenanceForm.addEventListener("submit", handleCreateMaintenance);
+        }
+        if (calPrev) calPrev.addEventListener("click", function () { calMonthOffset--; loadCalendar(); });
+        if (calNext) calNext.addEventListener("click", function () { calMonthOffset++; loadCalendar(); });
+        if (calStatusFilter) calStatusFilter.addEventListener("change", loadCalendar);
         if (viewFullMap) {
             viewFullMap.addEventListener("click", function () {
                 const btn = document.querySelector('.admin-tab[data-tab="campusmap"]');
@@ -339,7 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const payload = await readJson(response);
 
-        if (response.status === 401 && !settings.authenticationRequest) {
+        if (response.status === 401 && !settings.authenticationRequest && state.user) {
             handleSessionExpired();
             throw new ApiError("Your session has ended. Please log in again.", 401);
         }
@@ -409,7 +518,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "Your session has expired. Please log in again.",
             false
         );
-        document.getElementById("account").scrollIntoView();
+        openAuthModal("login");
     }
 
     function renderSession() {
@@ -417,6 +526,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const isAdmin = Boolean(user && user.role === "ADMIN");
 
         navLoginLink.hidden = Boolean(user);
+        if (navSignUpButton) navSignUpButton.hidden = Boolean(user);
+        if (user) closeAuthModal();
         navUserBox.hidden = !user;
         navUserName.textContent = user ? user.fullName : "";
 
@@ -482,6 +593,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 loadAdminStats();
                 loadAdminUsers();
                 loadDashboard();
+                loadSettingsFromDb();
                 loadNotifications().then(function () {
                     const c = byId("notificationCount");
                     if (adminNotifCount && c) adminNotifCount.textContent = c.textContent;
@@ -493,6 +605,61 @@ document.addEventListener("DOMContentLoaded", function () {
             adminFacilities.replaceChildren();
             adminStats.replaceChildren();
             adminUsers.replaceChildren();
+        }
+    }
+
+    function openAuthModal(mode) {
+        if (!accountModal || state.user) return;
+        const selected = mode === "register" ? "register" : "login";
+        accountModal.dataset.mode = selected;
+        accountModal.classList.add("open");
+        accountModal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        if (selected === "login") {
+            showMessage(loginMessage, "", true);
+            accountTitle.textContent = "Sign in to CampusReserve";
+            accountDescription.textContent = "Sign in to reserve a campus space.";
+            window.setTimeout(function () { if (loginEmail) loginEmail.focus(); }, 40);
+        } else {
+            showMessage(registerMessage, "", true);
+            accountTitle.textContent = "Create your account";
+            accountDescription.textContent = "Sign up with your school email to start reserving.";
+            window.setTimeout(function () { if (registerName) registerName.focus(); }, 40);
+        }
+    }
+
+    function closeAuthModal() {
+        if (!accountModal) return;
+        accountModal.classList.remove("open");
+        accountModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+    }
+
+    function setActiveNav(hash) {
+        const target = (hash || "").replace("#", "");
+        const map = {
+            "": "home",
+            "home": "home",
+            "facilities": "facilities",
+            "reservation-guide": "reservation-guide",
+            "reservation": "reservation-guide",
+            "about": "about",
+            "contact": "contact"
+        };
+        const active = map[target] || "home";
+        document.querySelectorAll(".navbar nav a[data-nav]").forEach(function (link) {
+            link.classList.toggle("active-link", link.getAttribute("data-nav") === active);
+        });
+    }
+
+    function continueToReservation() {
+        if (!state.pendingReservation) return;
+        state.pendingReservation = false;
+        const target = byId("reservation");
+        if (target) {
+            window.location.hash = "#reservation";
+            target.scrollIntoView({ behavior: "smooth" });
         }
     }
 
@@ -525,12 +692,14 @@ document.addEventListener("DOMContentLoaded", function () {
             loginForm.reset();
             await ensureCsrfToken();
             renderSession();
+            closeAuthModal();
             showMessage(loginMessage, "", true);
             showMessage(
                 formMessage,
                 "Signed in as " + user.fullName + ". You can book a facility now.",
                 true
             );
+            continueToReservation();
         } catch (error) {
             state.user = null;
             renderSession();
@@ -585,12 +754,14 @@ document.addEventListener("DOMContentLoaded", function () {
             registerForm.reset();
             await ensureCsrfToken();
             renderSession();
+            closeAuthModal();
             showMessage(registerMessage, "", true);
             showMessage(
                 formMessage,
                 "Welcome, " + user.fullName + "! Your account is ready.",
                 true
             );
+            continueToReservation();
         } catch (error) {
             showMessage(registerMessage, error.message, false);
         } finally {
@@ -610,8 +781,8 @@ document.addEventListener("DOMContentLoaded", function () {
         state.user = null;
         await ensureCsrfToken();
         renderSession();
+        openAuthModal("login");
         showMessage(loginMessage, "You have been logged out.", true);
-        document.getElementById("account").scrollIntoView();
     }
 
     async function handleUpdateProfile(event) {
@@ -648,6 +819,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* ===== FACILITIES ===== */
 
+    function renderLandingStats(facilities) {
+        if (!landingStats) return;
+        landingStats.replaceChildren();
+        const available = facilities.filter(function (f) { return f.available; }).length;
+        const cards = [
+            { label: "Total Facilities", value: facilities.length },
+            { label: "Available Facilities", value: available },
+            { label: "Buildings", value: new Set(facilities.map(function (f) { return f.building; })).size },
+            { label: "Total Capacity", value: facilities.reduce(function (sum, f) { return sum + (f.capacity || 0); }, 0) }
+        ];
+        cards.forEach(function (c) {
+            const card = document.createElement("div");
+            card.className = "stat-card";
+            const value = document.createElement("div");
+            value.className = "stat-value";
+            value.textContent = c.value;
+            const label = document.createElement("div");
+            label.className = "stat-label";
+            label.textContent = c.label;
+            card.append(value, label);
+            landingStats.appendChild(card);
+        });
+    }
+
     async function loadFacilities(filtered) {
         try {
             let path = "/api/facilities";
@@ -665,6 +860,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const facilities = await apiJson(path);
 
             state.facilities = facilities;
+            if (!filtered && landingStats) renderLandingStats(facilities);
             displayFacilities(facilities);
             populateFacilityDropdown(facilities);
             if (!filtered) populateBuildingAndRoomDropdowns();
@@ -747,12 +943,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 ? "Reserve this facility →"
                 : "Log in to reserve →";
 
-            reserveLink.addEventListener("click", function () {
-                if (!state.user) {
-                    return;
-                }
-
+            reserveLink.addEventListener("click", function (event) {
                 facilitySelect.value = String(facility.id);
+                if (!state.user) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    state.pendingReservation = true;
+                    openAuthModal("login");
+                }
             });
 
             card.append(
@@ -916,6 +1114,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const startValue = byId("startTime").value;
         const endValue = byId("endTime").value;
         const purpose = byId("purpose").value.trim();
+        const attendees = Number(byId("attendees").value || 1);
 
         if (!selectedFacility || !selectedDate || !startValue || !endValue ||
             !purpose) {
@@ -963,7 +1162,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     facilityId: selectedFacility.id,
                     startTime: startTime,
                     endTime: endTime,
-                    purpose: purpose
+                    purpose: purpose,
+                    attendees: attendees
                 })
             });
 
@@ -1251,12 +1451,21 @@ document.addEventListener("DOMContentLoaded", function () {
             const reservations = await apiJson("/api/reservations");
             const users = await apiJson("/api/users");
             const pending = reservations.filter(function (r) { return r.status === "PENDING"; }).length;
-            const approved = reservations.filter(function (r) { return r.status === "APPROVED"; }).length;
+            const approved = reservations.filter(function (r) { return r.status === "APPROVED" || r.status === "CHECKED_IN" || r.status === "COMPLETED"; }).length;
+            const rejected = reservations.filter(function (r) { return r.status === "REJECTED"; }).length;
+            const cancelled = reservations.filter(function (r) { return r.status === "CANCELLED"; }).length;
+            const availableRooms = facilities.filter(function (f) { return f.available; }).length;
+            const occupiedRooms = facilities.filter(function (f) { return !f.available; }).length;
             const cards = [
-                { label: "Facilities", value: facilities.length },
+                { label: "Total Reservations", value: reservations.length },
                 { label: "Pending", value: pending },
                 { label: "Approved", value: approved },
-                { label: "Users", value: users.length }
+                { label: "Rejected", value: rejected },
+                { label: "Cancelled", value: cancelled },
+                { label: "Total Users", value: users.length },
+                { label: "Total Rooms", value: facilities.length },
+                { label: "Available Rooms", value: availableRooms },
+                { label: "Occupied/Unavailable", value: occupiedRooms }
             ];
             cards.forEach(function (c) {
                 const card = document.createElement("div");
@@ -1300,7 +1509,7 @@ document.addEventListener("DOMContentLoaded", function () {
             table.className = "admin-table";
             const head = document.createElement("thead");
             const headRow = document.createElement("tr");
-            ["Name", "Email", "Role", "Actions"].forEach(function (label) {
+            ["Name", "Email", "Role", "Active", "Actions"].forEach(function (label) {
                 const th = document.createElement("th");
                 th.textContent = label;
                 headRow.appendChild(th);
@@ -1314,7 +1523,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 row.appendChild(cell(u.email));
                 const roleCell = document.createElement("td");
                 const select = document.createElement("select");
-                ["STUDENT", "FACULTY", "ADMIN"].forEach(function (r) {
+                ["STUDENT", "FACULTY", "STAFF", "DEPARTMENT_COORDINATOR", "ADMIN"].forEach(function (r) {
                     const opt = document.createElement("option");
                     opt.value = r;
                     opt.textContent = r;
@@ -1337,7 +1546,43 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
                 roleCell.appendChild(select);
                 row.appendChild(roleCell);
+
+                const activeCell = document.createElement("td");
+                const activeToggle = document.createElement("button");
+                activeToggle.type = "button";
+                activeToggle.className = "btn btn-small btn-ghost";
+                activeToggle.textContent = u.active === false ? "Activate" : "Deactivate";
+                activeToggle.addEventListener("click", async function () {
+                    setBusy(activeToggle, true, "Saving...", activeToggle.textContent);
+                    try {
+                        await apiJson("/api/users/" + u.id + "/active", {
+                            method: "PUT",
+                            body: JSON.stringify({ active: u.active === false })
+                        });
+                        showMessage(userMessage, "User status updated.", true);
+                        await loadAdminUsers();
+                    } catch (error) {
+                        showMessage(userMessage, error.message, false);
+                        setBusy(activeToggle, false, "Saving...", activeToggle.textContent);
+                    }
+                });
+                activeCell.appendChild(activeToggle);
+                row.appendChild(activeCell);
+
                 const actions = document.createElement("td");
+                const historyBtn = document.createElement("button");
+                historyBtn.type = "button";
+                historyBtn.className = "btn btn-small btn-ghost";
+                historyBtn.textContent = "History";
+                historyBtn.addEventListener("click", async function () {
+                    try {
+                        const list = await apiJson("/api/reservations/user/" + u.id);
+                        alert((u.fullName || u.email) + " has " + list.length + " reservation(s).");
+                    } catch (error) {
+                        showMessage(userMessage, error.message, false);
+                    }
+                });
+                actions.appendChild(historyBtn);
                 const del = document.createElement("button");
                 del.type = "button";
                 del.className = "btn btn-small btn-danger";
@@ -1389,6 +1634,206 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    async function loadMaintenance() {
+        if (!adminMaintenance) return;
+        if (maintenanceFacility) {
+            try {
+                const facilities = await apiJson("/api/facilities");
+                maintenanceFacility.replaceChildren(new Option("Select facility", ""));
+                facilities.forEach(function (f) {
+                    maintenanceFacility.appendChild(new Option(f.name, f.id));
+                });
+            } catch (e) { /* ignore */ }
+        }
+        adminMaintenance.replaceChildren();
+        try {
+            const list = await apiJson("/api/admin/maintenance");
+            if (!list || list.length === 0) {
+                adminMaintenance.textContent = "No maintenance records.";
+                return;
+            }
+            const table = document.createElement("table");
+            table.className = "admin-table";
+            const head = document.createElement("thead");
+            head.innerHTML = "<tr><th>Facility</th><th>Description</th><th>Priority</th><th>Status</th><th>Start</th><th>End</th><th>Actions</th></tr>";
+            table.appendChild(head);
+            const body = document.createElement("tbody");
+            list.forEach(function (m) {
+                const row = document.createElement("tr");
+                row.appendChild(cell(m.facility ? m.facility.name : ""));
+                row.appendChild(cell(m.description));
+                row.appendChild(cell(m.priority));
+                row.appendChild(cell(m.status));
+                row.appendChild(cell(formatDateTime(m.startDate)));
+                row.appendChild(cell(formatDateTime(m.endDate)));
+                const actions = document.createElement("td");
+                const statusSelect = document.createElement("select");
+                ["REPORTED", "SCHEDULED", "IN_PROGRESS", "COMPLETED"].forEach(function (s) {
+                    const opt = document.createElement("option");
+                    opt.value = s;
+                    opt.textContent = s;
+                    if (m.status === s) opt.selected = true;
+                    statusSelect.appendChild(opt);
+                });
+                statusSelect.addEventListener("change", async function () {
+                    statusSelect.disabled = true;
+                    try {
+                        await apiJson("/api/admin/maintenance/" + m.id + "/status", {
+                            method: "PUT",
+                            body: JSON.stringify({ status: statusSelect.value })
+                        });
+                        showMessage(maintenanceMessage, "Status updated.", true);
+                        await loadMaintenance();
+                    } catch (error) {
+                        showMessage(maintenanceMessage, error.message, false);
+                        statusSelect.disabled = false;
+                    }
+                });
+                const del = document.createElement("button");
+                del.type = "button";
+                del.className = "btn btn-small btn-danger";
+                del.textContent = "Delete";
+                del.addEventListener("click", async function () {
+                    if (!confirm("Delete maintenance record?")) return;
+                    setBusy(del, true, "Deleting...", "Delete");
+                    try {
+                        await apiJson("/api/admin/maintenance/" + m.id, { method: "DELETE" });
+                        await loadMaintenance();
+                    } catch (error) {
+                        showMessage(maintenanceMessage, error.message, false);
+                        setBusy(del, false, "Deleting...", "Delete");
+                    }
+                });
+                actions.append(statusSelect, del);
+                row.appendChild(actions);
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            adminMaintenance.appendChild(table);
+        } catch (error) {
+            adminMaintenance.textContent = "Unable to load maintenance.";
+        }
+    }
+
+    async function handleCreateMaintenance(event) {
+        event.preventDefault();
+        setBusy(maintenanceButton, true, "Creating...", "Create Maintenance");
+        showMessage(maintenanceMessage, "", true);
+        try {
+            await apiJson("/api/admin/maintenance", {
+                method: "POST",
+                body: JSON.stringify({
+                    facilityId: Number(maintenanceFacility.value),
+                    description: maintenanceDescription.value.trim(),
+                    priority: maintenancePriority.value,
+                    startDate: maintenanceStart.value,
+                    endDate: maintenanceEnd.value,
+                    status: maintenanceStatus.value
+                })
+            });
+            maintenanceForm.reset();
+            showMessage(maintenanceMessage, "Maintenance record created.", true);
+            await loadMaintenance();
+            await loadFacilities();
+        } catch (error) {
+            showMessage(maintenanceMessage, error.message, false);
+        } finally {
+            setBusy(maintenanceButton, false, "Creating...", "Create Maintenance");
+        }
+    }
+
+    async function loadAuditLog() {
+        if (!adminAudit) return;
+        adminAudit.replaceChildren();
+        try {
+            const list = await apiJson("/api/admin/audit");
+            if (!list || list.length === 0) {
+                adminAudit.textContent = "No audit entries.";
+                return;
+            }
+            const table = document.createElement("table");
+            table.className = "admin-table";
+            const head = document.createElement("thead");
+            head.innerHTML = "<tr><th>Time</th><th>Admin</th><th>Action</th><th>Entity</th><th>Details</th></tr>";
+            table.appendChild(head);
+            const body = document.createElement("tbody");
+            list.forEach(function (a) {
+                const row = document.createElement("tr");
+                row.appendChild(cell(formatDateTime(a.createdAt)));
+                row.appendChild(cell(a.admin ? a.admin.fullName : ""));
+                row.appendChild(cell(a.action));
+                row.appendChild(cell(a.entityType + (a.entityId ? " #" + a.entityId : "")));
+                row.appendChild(cell(a.details || ""));
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            adminAudit.appendChild(table);
+        } catch (error) {
+            adminAudit.textContent = "Unable to load audit log.";
+        }
+    }
+
+    async function loadCalendar() {
+        if (!adminCalendar) return;
+        adminCalendar.replaceChildren();
+        const now = new Date();
+        const view = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
+        if (calMonthLabel) calMonthLabel.textContent = view.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        const startOfMonth = new Date(view.getFullYear(), view.getMonth(), 1);
+        const endOfMonth = new Date(view.getFullYear(), view.getMonth() + 1, 0);
+        let reservations = [];
+        try {
+            reservations = await apiJson("/api/reservations");
+        } catch (e) {
+            adminCalendar.textContent = "Unable to load reservations.";
+            return;
+        }
+        if (calStatusFilter && calStatusFilter.value) {
+            reservations = reservations.filter(function (r) { return r.status === calStatusFilter.value; });
+        }
+        const table = document.createElement("table");
+        table.className = "admin-table";
+        const head = document.createElement("thead");
+        head.innerHTML = "<tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>";
+        table.appendChild(head);
+        const body = document.createElement("tbody");
+        let row = document.createElement("tr");
+        const firstDay = startOfMonth.getDay();
+        for (let i = 0; i < firstDay; i++) {
+            row.appendChild(document.createElement("td"));
+        }
+        for (let day = 1; day <= endOfMonth.getDate(); day++) {
+            if (row.children.length === 7) {
+                body.appendChild(row);
+                row = document.createElement("tr");
+            }
+            const cellTd = document.createElement("td");
+            const dateStr = view.getFullYear() + "-" + String(view.getMonth() + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+            const dayRes = reservations.filter(function (r) { return (r.startTime || "").startsWith(dateStr); });
+            const label = document.createElement("div");
+            label.textContent = day;
+            label.style.fontWeight = "bold";
+            cellTd.appendChild(label);
+            dayRes.forEach(function (r) {
+                const badge = document.createElement("div");
+                badge.className = "status-badge status-" + String(r.status).toLowerCase();
+                badge.textContent = (r.facilityName || "") + " " + formatTime(r.startTime);
+                badge.style.fontSize = "0.7rem";
+                badge.style.marginTop = "2px";
+                badge.style.cursor = "pointer";
+                badge.addEventListener("click", function () {
+                    alert("Reservation #" + r.id + "\n" + r.userName + "\n" + r.facilityName + "\n" + formatDateTime(r.startTime) + " - " + formatTime(r.endTime) + "\nStatus: " + r.status);
+                });
+                cellTd.appendChild(badge);
+            });
+            row.appendChild(cellTd);
+        }
+        while (row.children.length < 7) row.appendChild(document.createElement("td"));
+        body.appendChild(row);
+        table.appendChild(body);
+        adminCalendar.appendChild(table);
+    }
+
     async function loadAdminReservations() {
         try {
             const reservations = await apiJson("/api/reservations");
@@ -1402,7 +1847,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function renderAdminReservations(reservations) {
         adminReservations.replaceChildren();
 
-        if (reservations.length === 0) {
+        if (!reservations || reservations.length === 0) {
             const empty = document.createElement("p");
             empty.className = "muted";
             empty.textContent = "There are no reservation requests yet.";
@@ -1416,7 +1861,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const head = document.createElement("thead");
         const headRow = document.createElement("tr");
 
-        ["Requester", "Facility", "When", "Purpose", "Status", "Actions"]
+        ["ID", "Requester", "Email", "Facility", "When", "Attendees", "Submitted", "Status", "Actions"]
             .forEach(function (label) {
                 const th = document.createElement("th");
                 th.textContent = label;
@@ -1431,18 +1876,21 @@ document.addEventListener("DOMContentLoaded", function () {
         reservations.forEach(function (reservation) {
             const row = document.createElement("tr");
 
+            row.appendChild(cell(reservation.id));
             row.appendChild(cell(reservation.userName));
+            row.appendChild(cell(reservation.userEmail || ""));
             row.appendChild(cell(reservation.facilityName));
             row.appendChild(cell(
                 formatDateTime(reservation.startTime) + " – " +
                 formatTime(reservation.endTime)
             ));
-            row.appendChild(cell(reservation.purpose));
+            row.appendChild(cell(reservation.attendees || 1));
+            row.appendChild(cell(formatDateTime(reservation.createdAt)));
 
             const statusCell = document.createElement("td");
             const status = document.createElement("span");
             status.className = "status-badge status-" +
-                reservation.status.toLowerCase();
+                String(reservation.status).toLowerCase();
             status.textContent = reservation.status;
             statusCell.appendChild(status);
             row.appendChild(statusCell);
@@ -1476,7 +1924,49 @@ document.addEventListener("DOMContentLoaded", function () {
                     );
                 });
 
-                actions.append(approveButton, reasonInput, rejectButton);
+                const changesButton = document.createElement("button");
+                changesButton.type = "button";
+                changesButton.className = "btn btn-small btn-ghost";
+                changesButton.textContent = "Request changes";
+                changesButton.addEventListener("click", function () {
+                    const instructions = prompt("Instructions for requester:");
+                    if (!instructions) return;
+                    requestChangesReservation(reservation.id, instructions, changesButton);
+                });
+
+                actions.append(approveButton, reasonInput, rejectButton, changesButton);
+            } else if (reservation.status === "APPROVED") {
+                const checkinButton = document.createElement("button");
+                checkinButton.type = "button";
+                checkinButton.className = "btn btn-small";
+                checkinButton.textContent = "Check in";
+                checkinButton.addEventListener("click", function () {
+                    checkInReservation(reservation.id, checkinButton);
+                });
+                const completeButton = document.createElement("button");
+                completeButton.type = "button";
+                completeButton.className = "btn btn-small btn-ghost";
+                completeButton.textContent = "Complete";
+                completeButton.addEventListener("click", function () {
+                    completeReservation(reservation.id, completeButton);
+                });
+                const cancelButton = document.createElement("button");
+                cancelButton.type = "button";
+                cancelButton.className = "btn btn-small btn-danger";
+                cancelButton.textContent = "Cancel";
+                cancelButton.addEventListener("click", function () {
+                    adminCancelReservation(reservation.id, cancelButton);
+                });
+                actions.append(checkinButton, completeButton, cancelButton);
+            } else if (reservation.status === "CHANGES_REQUESTED") {
+                const approveButton = document.createElement("button");
+                approveButton.type = "button";
+                approveButton.className = "btn btn-small";
+                approveButton.textContent = "Approve";
+                approveButton.addEventListener("click", function () {
+                    approveReservation(reservation.id, approveButton);
+                });
+                actions.append(approveButton);
             } else {
                 actions.textContent = "—";
             }
@@ -1532,6 +2022,64 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             showMessage(adminMessage, error.message, false);
             setBusy(button, false, "Rejecting...", "Reject");
+        }
+    }
+
+    async function requestChangesReservation(id, instructions, button) {
+        setBusy(button, true, "Sending...", "Request changes");
+        try {
+            await apiJson("/api/reservations/" + id + "/request-changes", {
+                method: "POST",
+                body: JSON.stringify({ instructions: instructions })
+            });
+            showMessage(adminMessage, "Changes requested for #" + id + ".", true);
+            await loadAdminReservations();
+            loadNotifications();
+        } catch (error) {
+            showMessage(adminMessage, error.message, false);
+            setBusy(button, false, "Sending...", "Request changes");
+        }
+    }
+
+    async function checkInReservation(id, button) {
+        setBusy(button, true, "Checking in...", "Check in");
+        try {
+            await apiJson("/api/reservations/" + id + "/checkin", { method: "POST" });
+            showMessage(adminMessage, "Checked in #" + id + ".", true);
+            await loadAdminReservations();
+            loadNotifications();
+        } catch (error) {
+            showMessage(adminMessage, error.message, false);
+            setBusy(button, false, "Checking in...", "Check in");
+        }
+    }
+
+    async function completeReservation(id, button) {
+        setBusy(button, true, "Completing...", "Complete");
+        try {
+            await apiJson("/api/reservations/" + id + "/checkout", { method: "POST" });
+            showMessage(adminMessage, "Completed #" + id + ".", true);
+            await loadAdminReservations();
+        } catch (error) {
+            showMessage(adminMessage, error.message, false);
+            setBusy(button, false, "Completing...", "Complete");
+        }
+    }
+
+    async function adminCancelReservation(id, button) {
+        if (!confirm("Cancel reservation #" + id + "?")) return;
+        setBusy(button, true, "Cancelling...", "Cancel");
+        try {
+            await apiJson("/api/reservations/" + id + "/admin-cancel", {
+                method: "POST",
+                body: JSON.stringify({ reason: "Cancelled by administrator." })
+            });
+            showMessage(adminMessage, "Cancelled #" + id + ".", true);
+            await loadAdminReservations();
+            loadNotifications();
+        } catch (error) {
+            showMessage(adminMessage, error.message, false);
+            setBusy(button, false, "Cancelling...", "Cancel");
         }
     }
 
@@ -2019,7 +2567,35 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (e) { /* ignore */ }
     }
 
+    async function loadSettingsFromDb() {
+        if (!state.user || state.user.role !== "ADMIN") return;
+        try {
+            const s = await apiJson("/api/admin/settings");
+            if (s.systemName) byId("systemName").value = s.systemName;
+            byId("approvalRequired").value = String(s.approvalRequired);
+            byId("maxActive").value = s.maxActiveReservations;
+            byId("advanceDays").value = s.advanceBookingDays;
+            byId("maxHours").value = s.maxReservationHours;
+            byId("maintenanceMode").value = String(s.maintenanceMode);
+            byId("defaultTheme").value = s.defaultTheme;
+            byId("enableNotifications").value = String(s.enableNotifications);
+            const settings = {
+                systemName: s.systemName,
+                approvalRequired: String(s.approvalRequired),
+                maxActive: s.maxActiveReservations,
+                advanceDays: s.advanceBookingDays,
+                maxHours: s.maxReservationHours,
+                maintenanceMode: String(s.maintenanceMode),
+                defaultTheme: s.defaultTheme,
+                enableNotifications: String(s.enableNotifications)
+            };
+            localStorage.setItem("campusSettings", JSON.stringify(settings));
+            applySettings();
+        } catch (e) { /* ignore */ }
+    }
+
     function loadSettings() {
+        loadSettingsFromDb();
         try {
             const saved = JSON.parse(localStorage.getItem("campusSettings") || "{}");
             if (saved.systemName) byId("systemName").value = saved.systemName;
@@ -2040,7 +2616,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (banner) banner.hidden = saved.maintenanceMode !== "true";
             if (saved.defaultTheme && !localStorage.getItem("campusTheme")) {
                 document.documentElement.setAttribute("data-theme", saved.defaultTheme);
-                if (themeToggle) themeToggle.textContent = saved.defaultTheme === "dark" ? "☀ Light" : "🌙 Dark";
+                if (themeToggle) themeToggle.innerHTML = (saved.defaultTheme === "dark" ? "☀" : "🌙") + '<span class="theme-label">' + (saved.defaultTheme === "dark" ? "Light" : "Dark") + "</span>";
             }
             const enableNotif = saved.enableNotifications !== "false";
             if (notificationBell) notificationBell.hidden = !enableNotif || !state.user;
@@ -2048,21 +2624,39 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (e) { /* ignore */ }
     }
 
-    function handleSaveSettings(event) {
+    async function handleSaveSettings(event) {
         event.preventDefault();
         const settings = {
             systemName: byId("systemName").value,
-            approvalRequired: byId("approvalRequired").value,
-            maxActive: byId("maxActive").value,
-            advanceDays: byId("advanceDays").value,
-            maxHours: byId("maxHours").value,
-            maintenanceMode: byId("maintenanceMode").value,
+            approvalRequired: byId("approvalRequired").value === "true",
+            maxActiveReservations: Number(byId("maxActive").value),
+            advanceBookingDays: Number(byId("advanceDays").value),
+            maxReservationHours: Number(byId("maxHours").value),
+            maintenanceMode: byId("maintenanceMode").value === "true",
             defaultTheme: byId("defaultTheme").value,
-            enableNotifications: byId("enableNotifications").value
+            enableNotifications: byId("enableNotifications").value === "true"
         };
-        localStorage.setItem("campusSettings", JSON.stringify(settings));
-        applySettings();
-        showMessage(settingsMessage, "Settings saved.", true);
+        try {
+            await apiJson("/api/admin/settings", {
+                method: "PUT",
+                body: JSON.stringify(settings)
+            });
+            const local = {
+                systemName: settings.systemName,
+                approvalRequired: String(settings.approvalRequired),
+                maxActive: settings.maxActiveReservations,
+                advanceDays: settings.advanceBookingDays,
+                maxHours: settings.maxReservationHours,
+                maintenanceMode: String(settings.maintenanceMode),
+                defaultTheme: settings.defaultTheme,
+                enableNotifications: String(settings.enableNotifications)
+            };
+            localStorage.setItem("campusSettings", JSON.stringify(local));
+            applySettings();
+            showMessage(settingsMessage, "Settings saved.", true);
+        } catch (error) {
+            showMessage(settingsMessage, error.message, false);
+        }
     }
 
     async function exportReservationsCsv() {
@@ -2103,7 +2697,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
         if (themeToggle) {
-            themeToggle.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+            themeToggle.innerHTML = (theme === "dark" ? "☀️" : "🌙") + '<span class="theme-label">' + (theme === "dark" ? "Light" : "Dark") + "</span>";
             themeToggle.setAttribute("aria-label",
                 theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
         }

@@ -86,18 +86,18 @@ public class SecurityConfig {
                                 "/api/auth/csrf")
                         .permitAll()
 
-                        // All three roles can view available facilities.
+                        // Visitors can browse facilities on the public landing page.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/facilities/available")
-                        .hasAnyRole("STUDENT", "FACULTY", "ADMIN")
+                        .permitAll()
 
-                        // Any signed-in user can browse facilities.
+                        // Facility listings are public read-only data.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/facilities",
                                 "/api/facilities/*")
-                        .hasAnyRole("STUDENT", "FACULTY", "ADMIN")
+                        .permitAll()
 
                         // Only ADMIN can manage facilities.
                         .requestMatchers(HttpMethod.POST, "/api/facilities/**")
@@ -130,11 +130,11 @@ public class SecurityConfig {
                                 "/api/reservations/*/reject")
                         .hasRole("ADMIN")
 
-                        // FACULTY can view their own reservations.
+                        // Signed-in users can view their own reservations.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/reservations/mine")
-                        .hasRole("FACULTY")
+                        .hasAnyRole("STUDENT", "FACULTY", "STAFF", "DEPARTMENT_COORDINATOR", "ADMIN")
 
                         // FACULTY and ADMIN can view reservations by facility.
                         .requestMatchers(
@@ -148,18 +148,18 @@ public class SecurityConfig {
                                 "/api/reservations")
                         .hasRole("ADMIN")
 
-                        // FACULTY can create reservations.
+                        // Signed-in users can create reservations.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/reservations")
-                        .hasRole("FACULTY")
+                        .hasAnyRole("STUDENT", "FACULTY", "STAFF", "DEPARTMENT_COORDINATOR", "ADMIN")
 
-                        // FACULTY can request cancellation.
+                        // Signed-in users can request cancellation of their own reservations.
                         // Ownership and required reason are checked by the service.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/reservations/*/cancel")
-                        .hasRole("FACULTY")
+                        .hasAnyRole("STUDENT", "FACULTY", "STAFF", "DEPARTMENT_COORDINATOR", "ADMIN")
 
                         // Remaining reservation operations are ADMIN-only.
                         .requestMatchers("/api/reservations/**")

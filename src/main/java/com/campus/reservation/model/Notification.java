@@ -21,8 +21,11 @@ public class Notification {
         BOOKING_APPROVED,
         BOOKING_REJECTED,
         BOOKING_CANCELLED,
+        BOOKING_CHANGES_REQUESTED,
         CHECK_IN_REMINDER,
-        NO_SHOW_RELEASED
+        NO_SHOW_RELEASED,
+        MAINTENANCE_REPORTED,
+        ROOM_UNAVAILABLE
     }
 
     @Id

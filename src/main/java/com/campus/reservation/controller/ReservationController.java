@@ -7,6 +7,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -32,9 +33,12 @@ import jakarta.validation.constraints.NotBlank;
 public class ReservationController {
 
     private final ReservationService reservationService;
+    private final com.campus.reservation.service.AuditLogService auditLogService;
 
-    public ReservationController(ReservationService reservationService) {
+    public ReservationController(ReservationService reservationService,
+                                 com.campus.reservation.service.AuditLogService auditLogService) {
         this.reservationService = reservationService;
+        this.auditLogService = auditLogService;
     }
 
     /** Admin: every reservation in the system. */
@@ -95,24 +99,42 @@ public class ReservationController {
                         request.getFacilityId(),
                         request.getStartTime(),
                         request.getEndTime(),
-                        request.getPurpose()
+                        request.getPurpose(),
+                        request.getAttendees()
                 )
         );
     }
 
     @PostMapping("/{id}/approve")
-    public ReservationResponseDTO approveReservation(@PathVariable Long id) {
-        return ReservationResponseDTO.fromEntity(
+    public ReservationResponseDTO approveReservation(
+            @PathVariable Long id,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
                 reservationService.approveReservation(id));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "APPROVE_RESERVATION", "Reservation", id, "Approved reservation");
+        } catch (Exception ignored) {
+        }
+        return dto;
     }
 
     @PostMapping("/{id}/reject")
     public ReservationResponseDTO rejectReservation(
             @PathVariable Long id,
-            @Valid @RequestBody RejectionRequest request) {
+            @Valid @RequestBody RejectionRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
 
-        return ReservationResponseDTO.fromEntity(
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
                 reservationService.rejectReservation(id, request.getReason()));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "REJECT_RESERVATION", "Reservation", id, request.getReason());
+        } catch (Exception ignored) {
+        }
+        return dto;
     }
 
     @PostMapping("/{id}/cancel")
@@ -128,6 +150,83 @@ public class ReservationController {
                         id,
                         principal.getId(),
                         reason));
+    }
+
+    @PostMapping("/{id}/request-changes")
+    public ReservationResponseDTO requestChanges(
+            @PathVariable Long id,
+            @Valid @RequestBody ChangeRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
+                reservationService.requestChanges(id, request.getInstructions()));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "REQUEST_CHANGES", "Reservation", id, request.getInstructions());
+        } catch (Exception ignored) {
+        }
+        return dto;
+    }
+
+    @PutMapping("/{id}")
+    public ReservationResponseDTO editReservation(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationRequestDTO request) {
+        return ReservationResponseDTO.fromEntity(
+                reservationService.editReservation(
+                        id,
+                        request.getFacilityId(),
+                        request.getStartTime(),
+                        request.getEndTime(),
+                        request.getPurpose(),
+                        request.getAttendees()));
+    }
+
+    @PostMapping("/{id}/checkout")
+    public ReservationResponseDTO checkOut(
+            @PathVariable Long id,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
+                reservationService.checkOut(id));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "COMPLETE_RESERVATION", "Reservation", id, "Completed");
+        } catch (Exception ignored) {
+        }
+        return dto;
+    }
+
+    @PostMapping("/{id}/noshow")
+    public ReservationResponseDTO markNoShow(
+            @PathVariable Long id,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
+                reservationService.markNoShow(id));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "MARK_NO_SHOW", "Reservation", id, "No-show");
+        } catch (Exception ignored) {
+        }
+        return dto;
+    }
+
+    @PostMapping("/{id}/admin-cancel")
+    public ReservationResponseDTO adminCancel(
+            @PathVariable Long id,
+            @RequestBody(required = false) CancellationRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            com.campus.reservation.security.UserPrincipal principal) {
+        String reason = (request == null) ? null : request.getReason();
+        ReservationResponseDTO dto = ReservationResponseDTO.fromEntity(
+                reservationService.adminCancel(id, reason));
+        try {
+            auditLogService.log(principal == null ? null : principal.getId(),
+                    "CANCEL_RESERVATION", "Reservation", id, reason);
+        } catch (Exception ignored) {
+        }
+        return dto;
     }
 
     @PostMapping("/{id}/checkin")
@@ -220,6 +319,20 @@ public class ReservationController {
 
         public void setReason(String reason) {
             this.reason = reason;
+        }
+    }
+
+    public static class ChangeRequest {
+
+        @NotBlank(message = "Instructions are required")
+        private String instructions;
+
+        public String getInstructions() {
+            return instructions;
+        }
+
+        public void setInstructions(String instructions) {
+            this.instructions = instructions;
         }
     }
 }

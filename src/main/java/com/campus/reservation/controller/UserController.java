@@ -43,6 +43,14 @@ public class UserController {
         return UserResponseDTO.fromEntity(userService.findUserById(id));
     }
 
+    @org.springframework.web.bind.annotation.PutMapping("/{id}/active")
+    public com.campus.reservation.dto.UserResponseDTO setActive(
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, Boolean> body) {
+        return com.campus.reservation.dto.UserResponseDTO.fromEntity(
+                userService.setActive(id, Boolean.TRUE.equals(body.get("active"))));
+    }
+
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
     @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable Long id) {
