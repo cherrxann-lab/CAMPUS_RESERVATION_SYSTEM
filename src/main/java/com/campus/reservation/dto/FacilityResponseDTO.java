@@ -10,6 +10,8 @@ public class FacilityResponseDTO {
     private Integer capacity;
     private String type;
     private Boolean available;
+    private String building;
+    private String roomNumber;
 
     // Getters and Setters
     public Long getId() {
@@ -68,6 +70,22 @@ public class FacilityResponseDTO {
         this.available = available;
     }
 
+    public String getBuilding() {
+        return building;
+    }
+
+    public void setBuilding(String building) {
+        this.building = building;
+    }
+
+    public String getRoomNumber() {
+        return roomNumber;
+    }
+
+    public void setRoomNumber(String roomNumber) {
+        this.roomNumber = roomNumber;
+    }
+
     // Static factory method to convert from entity
     public static FacilityResponseDTO fromEntity(Facility facility) {
         FacilityResponseDTO dto = new FacilityResponseDTO();
@@ -78,6 +96,8 @@ public class FacilityResponseDTO {
         dto.setCapacity(facility.getCapacity());
         dto.setType(facility.getType());
         dto.setAvailable(facility.isAvailable());
+        dto.setBuilding(facility.getBuilding());
+        dto.setRoomNumber(facility.getRoomNumber());
         return dto;
     }
 }

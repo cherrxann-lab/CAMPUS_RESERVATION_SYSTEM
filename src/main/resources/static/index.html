@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Campus Reservation System</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("campusTheme");
+                if (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                    saved = "dark";
+                }
+                if (saved) document.documentElement.setAttribute("data-theme", saved);
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Connect CSS -->
     <link rel="stylesheet" href="css/style.css">
@@ -22,10 +33,12 @@
             <a href="#map">Map View</a>
             <a href="#reservation">Reservation</a>
             <a href="#my-reservations" id="myReservationsLink" hidden>My Reservations</a>
+            <a href="#profile" id="profileLink" hidden>Profile</a>
             <a href="#admin" id="adminLink" hidden>Admin</a>
         </nav>
 
         <div class="nav-auth" id="navAuth">
+            <button type="button" class="btn btn-small btn-ghost" id="themeToggle" aria-label="Toggle dark mode">🌙 Dark</button>
             <button type="button" class="btn btn-small btn-ghost" id="notificationBell" hidden>
                 Notifications <span id="notificationCount" class="badge">0</span>
             </button>
@@ -251,6 +264,43 @@
             </div>
         </section>
 
+        <!-- Profile Section -->
+        <section id="profile" class="section profile-section" hidden>
+            <p class="subtitle">YOUR PROFILE</p>
+            <h2>Profile</h2>
+            <p class="section-description">
+                Update your name, email, or password.
+            </p>
+
+            <form id="profileForm" class="auth-card" novalidate>
+                <div class="form-group">
+                    <label for="profileName">Full Name</label>
+                    <input type="text" id="profileName" name="profileName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileEmail">Email</label>
+                    <input type="email" id="profileEmail" name="profileEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileCurrentPassword">Current Password</label>
+                    <input type="password" id="profileCurrentPassword" name="profileCurrentPassword" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profileNewPassword">New Password (optional)</label>
+                    <input type="password" id="profileNewPassword" name="profileNewPassword" minlength="8">
+                </div>
+
+                <button type="submit" class="btn submit-btn" id="profileButton">
+                    Save Profile
+                </button>
+
+                <p id="profileMessage" class="form-message" aria-live="polite"></p>
+            </form>
+        </section>
+
         <!-- Reservation Section -->
         <section id="reservation" class="section reservation-section">
             <p class="subtitle">BOOK YOUR CAMPUS SPACE</p>
@@ -333,8 +383,15 @@
 
             <div id="myReservationsList" class="reservation-list"></div>
             <p id="myReservationsMessage" class="form-message" aria-live="polite"></p>
+        </section>
 
-            <h3 class="admin-subheading">Notifications</h3>
+        <!-- Notifications Section -->
+        <section id="notifications" class="section notifications-section" hidden>
+            <p class="subtitle">UPDATES</p>
+            <h2>Notifications</h2>
+            <p class="section-description">
+                Updates about your reservations.
+            </p>
             <div id="notificationsList" class="reservation-list"></div>
         </section>
 
@@ -449,6 +506,27 @@
                         <div class="form-group">
                             <label for="facilityCapacity">Capacity</label>
                             <input type="number" id="facilityCapacity" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="facilityBuilding">Building</label>
+                            <select id="facilityBuilding"><option value="">Select building</option></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="facilityRoomNumber">Room</label>
+                            <select id="facilityRoomNumber"><option value="">Select room</option></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Amenities</label>
+                        <div class="amenity-options">
+                            <label><input type="checkbox" id="amenityTv" value="with TV"> with TV</label>
+                            <label><input type="checkbox" id="amenityComputer" value="with computer"> with computer</label>
+                            <label><input type="checkbox" id="amenityAircon" value="with aircon"> with aircon</label>
                         </div>
                     </div>
 

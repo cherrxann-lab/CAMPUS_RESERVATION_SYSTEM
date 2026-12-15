@@ -63,6 +63,8 @@ public class FacilityService {
         facility.setLocation(updatedFacility.getLocation());
         facility.setCapacity(updatedFacility.getCapacity());
         facility.setAvailable(updatedFacility.isAvailable());
+        facility.setBuilding(updatedFacility.getBuilding());
+        facility.setRoomNumber(updatedFacility.getRoomNumber());
 
         return facilityRepository.save(facility);
     }

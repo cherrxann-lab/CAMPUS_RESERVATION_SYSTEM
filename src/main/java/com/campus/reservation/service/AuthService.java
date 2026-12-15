@@ -58,6 +58,48 @@ public class AuthService {
         }
     }
 
+    /** Updates the signed-in user's profile. */
+    @Transactional
+    public User updateProfile(
+            Long userId,
+            String fullName,
+            String email,
+            String currentPassword,
+            String newPassword) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new com.campus.reservation.exception.ResourceNotFoundException(
+                        "User", "id", userId));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new UnauthorizedException("Current password is incorrect.");
+        }
+
+        if (fullName != null && !fullName.isBlank()) {
+            user.setFullName(fullName.trim());
+        }
+
+        if (email != null && !email.isBlank()) {
+            String normalized = normalize(email);
+            if (!normalized.equals(user.getEmail())
+                    && userRepository.findByEmail(normalized).isPresent()) {
+                throw new ConflictException(
+                        "An account with this email already exists.");
+            }
+            user.setEmail(normalized);
+        }
+
+        if (newPassword != null && !newPassword.isBlank()) {
+            if (newPassword.length() < 8 || newPassword.length() > 72) {
+                throw new IllegalArgumentException(
+                        "New password must be between 8 and 72 characters.");
+            }
+            user.setPassword(passwordEncoder.encode(newPassword));
+        }
+
+        return userRepository.save(user);
+    }
+
     /** Verifies credentials; the caller stores the result in the session. */
     public Authentication authenticate(String email, String password) {
         try {

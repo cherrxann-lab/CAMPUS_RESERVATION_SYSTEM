@@ -15,6 +15,28 @@
     --text: #24352c;
     --muted: #6c7b70;
     --white: #ffffff;
+    --surface: #ffffff;
+    --surface-alt: #fbfcfa;
+    --border: #d5dfd4;
+    --input-bg: #ffffff;
+    --map-bg: #eaf1e7;
+    --chart-text: #24352c;
+}
+
+html[data-theme="dark"] {
+    --primary: #6ee7a0;
+    --primary-light: #a7f3c4;
+    --accent: #166534;
+    --background: #0f1a14;
+    --text: #e5eee8;
+    --muted: #9bb0a3;
+    --white: #ffffff;
+    --surface: #1a2620;
+    --surface-alt: #162119;
+    --border: #2f4438;
+    --input-bg: #13201a;
+    --map-bg: #13201a;
+    --chart-text: #e5eee8;
 }
 
 body {
@@ -1092,4 +1114,221 @@ main {
     .section {
         padding: 25px 16px;
     }
+}
+/* ===== DARK MODE OVERRIDES ===== */
+html[data-theme="dark"] body {
+    background: var(--background);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .navbar {
+    background: rgba(15, 26, 20, 0.92);
+    border-right-color: var(--border);
+}
+
+html[data-theme="dark"] main {
+    background: var(--background);
+}
+
+html[data-theme="dark"] .hero {
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.48)),
+        url("https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=85")
+        center bottom / cover no-repeat;
+}
+
+html[data-theme="dark"] .hero-content > p:not(.subtitle) {
+    color: #d6e4dc;
+}
+
+html[data-theme="dark"] .section h2 {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .section-description,
+html[data-theme="dark"] .muted {
+    color: var(--muted);
+}
+
+html[data-theme="dark"] .facility-filters input,
+html[data-theme="dark"] .facility-filters select,
+html[data-theme="dark"] .admin-search,
+html[data-theme="dark"] .admin-date-filter,
+html[data-theme="dark"] .admin-filter-row input,
+html[data-theme="dark"] .admin-filter-row select,
+html[data-theme="dark"] .reject-input {
+    background: var(--input-bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .facility-card,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .signed-in-card,
+html[data-theme="dark"] #reservationForm,
+html[data-theme="dark"] .facility-form,
+html[data-theme="dark"] .reservation-item,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] .admin-tab,
+html[data-theme="dark"] .facility-admin-item,
+html[data-theme="dark"] .facility-avail-item,
+html[data-theme="dark"] .booking-note {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea {
+    background: var(--input-bg);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .navbar nav a:hover,
+html[data-theme="dark"] .navbar nav a.active-link {
+    background: #1f3329;
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .map-section {
+    background: var(--map-bg);
+}
+
+html[data-theme="dark"] .campus-map {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .map-placeholder {
+    background: linear-gradient(rgba(26, 38, 32, 0.8), rgba(26, 38, 32, 0.8)),
+        repeating-linear-gradient(45deg, #1a2e24, #1a2e24 10px, #22362c 10px, #22362c 20px);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .map-building {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .admin-topbar {
+    border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-table th,
+html[data-theme="dark"] .admin-table td {
+    border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-table th {
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .btn {
+    background: #2f8f5f;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .btn:hover {
+    background: #3ba874;
+}
+
+html[data-theme="dark"] .btn-ghost {
+    background: transparent;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+html[data-theme="dark"] .btn-ghost:hover {
+    background: var(--primary);
+    color: #0f1a14;
+}
+
+html[data-theme="dark"] .admin-tab.active {
+    background: #2f8f5f;
+    border-color: #2f8f5f;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .hero .btn {
+    background: var(--primary);
+    color: #0f1a14;
+}
+
+html[data-theme="dark"] .hero .btn:hover {
+    background: var(--primary-light);
+}
+
+html[data-theme="dark"] .account-section {
+    background: var(--map-bg);
+}
+
+html[data-theme="dark"] .admin-section {
+    background: var(--background);
+}
+
+html[data-theme="dark"] .my-reservations-section {
+    background: var(--background);
+}
+
+html[data-theme="dark"] .reservation-section {
+    background: var(--surface);
+}
+
+html[data-theme="dark"] .footer {
+    background: #0a120e;
+    color: #d6e4dc;
+}
+
+/* SVG campus map in dark mode */
+html[data-theme="dark"] .facility-plan > rect {
+    fill: #13201a;
+}
+
+html[data-theme="dark"] .facility-plan .building rect {
+    fill: #1f3329;
+    stroke: #4a7c62;
+}
+
+html[data-theme="dark"] .facility-plan .building text {
+    fill: #cfe2c9;
+}
+
+/* status badges tuned for dark */
+html[data-theme="dark"] .status-pending {
+    background: #3a2e10;
+    color: #f0c66a;
+}
+
+html[data-theme="dark"] .status-approved {
+    background: #133322;
+    color: #6ee7a0;
+}
+
+html[data-theme="dark"] .status-rejected {
+    background: #3a1512;
+    color: #f09a94;
+}
+
+html[data-theme="dark"] .status-cancelled {
+    background: #2a2f2c;
+    color: #b0bab4;
+}
+
+/* ===== FACILITY AMENITIES ===== */
+.amenity-options {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+}
+
+.amenity-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text);
 }

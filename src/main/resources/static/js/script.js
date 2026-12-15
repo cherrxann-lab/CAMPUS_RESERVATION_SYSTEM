@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const navUserBox = byId("navUserBox");
     const navUserName = byId("navUserName");
     const navLogoutButton = byId("navLogoutButton");
+    const themeToggle = byId("themeToggle");
 
     const accountTitle = byId("accountTitle");
     const accountDescription = byId("accountDescription");
@@ -52,6 +53,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const submitButton = reservationForm.querySelector("button[type='submit']");
 
     const myReservationsSection = byId("my-reservations");
+    const notificationsSection = byId("notifications");
+    const profileSection = byId("profile");
+    const profileLink = byId("profileLink");
+    const profileForm = byId("profileForm");
+    const profileName = byId("profileName");
+    const profileEmail = byId("profileEmail");
+    const profileCurrentPassword = byId("profileCurrentPassword");
+    const profileNewPassword = byId("profileNewPassword");
+    const profileButton = byId("profileButton");
+    const profileMessage = byId("profileMessage");
     const myReservationsLink = byId("myReservationsLink");
     const myReservationsList = byId("myReservationsList");
     const myReservationsMessage = byId("myReservationsMessage");
@@ -111,6 +122,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const facilityDescription = byId("facilityDescription");
     const facilityLocation = byId("facilityLocation");
     const facilityCapacity = byId("facilityCapacity");
+    const facilityBuilding = byId("facilityBuilding");
+    const facilityRoomNumber = byId("facilityRoomNumber");
+    const amenityTv = byId("amenityTv");
+    const amenityComputer = byId("amenityComputer");
+    const amenityAircon = byId("amenityAircon");
     const facilityButton = byId("facilityButton");
     const facilityMessage = byId("facilityMessage");
 
@@ -137,8 +153,10 @@ document.addEventListener("DOMContentLoaded", function () {
         navLogoutButton.addEventListener("click", handleLogout);
         reservationForm.addEventListener("submit", handleReservation);
         facilityForm.addEventListener("submit", handleFacilityCreate);
-        applyFilters.addEventListener("click", function () {
-            loadFacilities(true);
+        applyFilters.addEventListener("click", async function () {
+            applyFilters.disabled = true;
+            try { await loadFacilities(true); }
+            finally { applyFilters.disabled = false; }
         });
 
         if (toggleLoginPassword) {
@@ -192,13 +210,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (adminNotificationBell) {
             adminNotificationBell.addEventListener("click", function () {
-                const mr = byId("my-reservations");
-                if (mr) mr.scrollIntoView({ behavior: "smooth" });
+                const target = byId("notifications");
+                if (target) target.scrollIntoView({ behavior: "smooth" });
             });
         }
         if (resApplyFilters) {
-            resApplyFilters.addEventListener("click", function () {
-                loadAdminReservationsFiltered();
+            resApplyFilters.addEventListener("click", async function () {
+                resApplyFilters.disabled = true;
+                try { await loadAdminReservationsFiltered(); }
+                finally { resApplyFilters.disabled = false; }
             });
         }
         if (userSearch) {
@@ -208,14 +228,27 @@ document.addEventListener("DOMContentLoaded", function () {
             userRoleFilter.addEventListener("change", function () { loadAdminUsers(); });
         }
         if (exportCsv) {
-            exportCsv.addEventListener("click", exportReservationsCsv);
+            exportCsv.addEventListener("click", async function () {
+                exportCsv.disabled = true;
+                try { await exportReservationsCsv(); }
+                finally { exportCsv.disabled = false; }
+            });
         }
         if (settingsForm) {
             settingsForm.addEventListener("submit", handleSaveSettings);
         }
         notificationBell.addEventListener("click", function () {
-            document.getElementById("my-reservations").scrollIntoView();
+            const target = byId("notifications") || byId("my-reservations");
+            if (target) target.scrollIntoView({ behavior: "smooth" });
         });
+
+        if (themeToggle) {
+            themeToggle.addEventListener("click", toggleTheme);
+        }
+        if (profileForm) {
+            profileForm.addEventListener("submit", handleUpdateProfile);
+        }
+        applyTheme(getSavedTheme());
     }
 
     /* ===== CSRF ===== */
@@ -358,6 +391,11 @@ document.addEventListener("DOMContentLoaded", function () {
             signedInName.textContent = user.fullName;
             signedInEmail.textContent = user.email;
             signedInRole.textContent = user.role;
+
+            if (profileName) profileName.value = user.fullName;
+            if (profileEmail) profileEmail.value = user.email;
+            if (profileCurrentPassword) profileCurrentPassword.value = "";
+            if (profileNewPassword) profileNewPassword.value = "";
         } else {
             accountTitle.textContent = "Log in to reserve a space";
             accountDescription.textContent =
@@ -372,6 +410,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         myReservationsSection.hidden = !user;
         myReservationsLink.hidden = !user;
+
+        if (profileSection) {
+            profileSection.hidden = !user;
+        }
+        if (profileLink) {
+            profileLink.hidden = !user;
+        }
+
+        if (notificationsSection) {
+            notificationsSection.hidden = !user;
+        }
 
         notificationBell.hidden = !user;
 
@@ -511,6 +560,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleLogout() {
+        setBusy(navLogoutButton, true, "Logging out...", "Log out");
         try {
             await apiJson("/api/auth/logout", { method: "POST" });
         } catch (error) {
@@ -523,6 +573,38 @@ document.addEventListener("DOMContentLoaded", function () {
         renderSession();
         showMessage(loginMessage, "You have been logged out.", true);
         document.getElementById("account").scrollIntoView();
+    }
+
+    async function handleUpdateProfile(event) {
+        event.preventDefault();
+
+        if (profileButton.disabled) {
+            return;
+        }
+
+        setBusy(profileButton, true, "Saving...", "Save Profile");
+        showMessage(profileMessage, "", true);
+
+        try {
+            const updated = await apiJson("/api/auth/profile", {
+                method: "PUT",
+                body: JSON.stringify({
+                    fullName: profileName.value.trim(),
+                    email: profileEmail.value.trim(),
+                    currentPassword: profileCurrentPassword.value,
+                    newPassword: profileNewPassword.value
+                })
+            });
+
+            state.user = updated;
+            renderSession();
+            showMessage(profileMessage, "Profile updated.", true);
+            profileCurrentPassword.value = "";
+            profileNewPassword.value = "";
+        } catch (error) {
+            showMessage(profileMessage, error.message, false);
+            setBusy(profileButton, false, "Saving...", "Save Profile");
+        }
     }
 
     /* ===== FACILITIES ===== */
@@ -605,6 +687,7 @@ document.addEventListener("DOMContentLoaded", function () {
             availButton.className = "btn btn-small btn-ghost";
             availButton.textContent = "View availability";
             availButton.addEventListener("click", async function () {
+                availButton.disabled = true;
                 try {
                     const data = await apiJson(
                         "/api/facilities/" + facility.id + "/availability"
@@ -614,6 +697,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         ": " + count + " booked slot(s).");
                 } catch (error) {
                     alert(error.message);
+                } finally {
+                    availButton.disabled = false;
                 }
             });
 
@@ -675,6 +760,13 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     const buildingList = ["MCGAA","ABC","ABb","ABa","ABd","CB","MRI"];
 
+    if (facilityBuilding) {
+        populateBuildingDropdownForFacility();
+        facilityBuilding.addEventListener("change", function () {
+            populateRoomDropdownForFacility(facilityBuilding.value);
+        });
+    }
+
     function populateBuildingDropdown() {
         filterBuilding.replaceChildren(new Option("All buildings", ""));
         buildingList.forEach(function (b) {
@@ -695,6 +787,25 @@ document.addEventListener("DOMContentLoaded", function () {
     function populateBuildingAndRoomDropdowns() {
         populateBuildingDropdown();
         populateRoomDropdown("");
+    }
+
+    function populateBuildingDropdownForFacility() {
+        if (!facilityBuilding) return;
+        facilityBuilding.replaceChildren(new Option("Select building", ""));
+        buildingList.forEach(function (b) {
+            facilityBuilding.appendChild(new Option(b, b));
+        });
+    }
+
+    function populateRoomDropdownForFacility(building) {
+        if (!facilityRoomNumber) return;
+        const rooms = building && buildingRooms[building]
+            ? buildingRooms[building]
+            : [];
+        facilityRoomNumber.replaceChildren(new Option("Select room", ""));
+        rooms.forEach(function (r) {
+            facilityRoomNumber.appendChild(new Option(r, r));
+        });
     }
     function initFacilityPlan() {
         const plan = document.querySelector(".facility-plan");
@@ -829,6 +940,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             loadMyReservations();
+            loadNotifications();
 
             if (state.user.role === "ADMIN") {
                 loadAdminReservations();
@@ -909,14 +1021,17 @@ document.addEventListener("DOMContentLoaded", function () {
             checkinButton.className = "btn btn-small";
             checkinButton.textContent = "Check in";
             checkinButton.addEventListener("click", async function () {
+                setBusy(checkinButton, true, "Checking in...", "Check in");
                 try {
                     await apiJson("/api/reservations/" + reservation.id + "/checkin", {
                         method: "POST"
                     });
                     showMessage(myReservationsMessage, "Checked in.", true);
+                    loadNotifications();
                     await loadMyReservations();
                 } catch (error) {
                     showMessage(myReservationsMessage, error.message, false);
+                    setBusy(checkinButton, false, "Checking in...", "Check in");
                 }
             });
             item.appendChild(checkinButton);
@@ -960,6 +1075,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
             await loadMyReservations();
             await loadFacilities();
+            loadNotifications();
 
             if (state.user && state.user.role === "ADMIN") {
                 loadAdminReservations();
@@ -1016,10 +1132,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 btn.className = "btn btn-small";
                 btn.textContent = "Mark read";
                 btn.addEventListener("click", async function () {
-                    await apiJson("/api/notifications/" + n.id + "/read", {
-                        method: "POST"
-                    });
-                    await loadNotifications();
+                    setBusy(btn, true, "Marking...", "Mark read");
+                    try {
+                        await apiJson("/api/notifications/" + n.id + "/read", {
+                            method: "POST"
+                        });
+                        await loadNotifications();
+                    } catch (error) {
+                        showMessage(myReservationsMessage, error.message, false);
+                        setBusy(btn, false, "Marking...", "Mark read");
+                    }
                 });
                 item.appendChild(btn);
             }
@@ -1120,6 +1242,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     select.appendChild(opt);
                 });
                 select.addEventListener("change", async function () {
+                    select.disabled = true;
                     try {
                         await apiJson("/api/users/" + u.id + "/role", {
                             method: "PUT",
@@ -1128,6 +1251,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         showMessage(userMessage, "Role updated.", true);
                     } catch (error) {
                         showMessage(userMessage, error.message, false);
+                    } finally {
+                        select.disabled = false;
                     }
                 });
                 roleCell.appendChild(select);
@@ -1139,6 +1264,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 del.textContent = "Delete";
                 del.addEventListener("click", async function () {
                     if (!confirm("Delete " + u.email + "?")) return;
+                    setBusy(del, true, "Deleting...", "Delete");
                     try {
                         await apiJson("/api/users/" + u.id, { method: "DELETE" });
                         showMessage(userMessage, "User deleted.", true);
@@ -1146,6 +1272,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         await loadAdminStats();
                     } catch (error) {
                         showMessage(userMessage, error.message, false);
+                        setBusy(del, false, "Deleting...", "Delete");
                     }
                 });
                 actions.appendChild(del);
@@ -1293,6 +1420,7 @@ document.addEventListener("DOMContentLoaded", function () {
             showMessage(adminMessage, "Reservation #" + id + " approved.", true);
             await loadAdminReservations();
             await loadMyReservations();
+            loadNotifications();
         } catch (error) {
             showMessage(adminMessage, error.message, false);
             setBusy(button, false, "Approving...", "Approve");
@@ -1319,6 +1447,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             showMessage(adminMessage, "Reservation #" + id + " rejected.", true);
             await loadAdminReservations();
+            await loadMyReservations();
+            loadNotifications();
         } catch (error) {
             showMessage(adminMessage, error.message, false);
             setBusy(button, false, "Rejecting...", "Reject");
@@ -1347,6 +1477,8 @@ document.addEventListener("DOMContentLoaded", function () {
             details.className = "muted";
             details.textContent = facility.type + " · " + facility.location +
                 " · " + facility.capacity + " people · " +
+                (facility.building ? facility.building + " " : "") +
+                (facility.roomNumber ? facility.roomNumber + " · " : "") +
                 (facility.available ? "available" : "unavailable");
 
             const toggleButton = document.createElement("button");
@@ -1384,7 +1516,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     type: facility.type,
                     location: facility.location,
                     capacity: facility.capacity,
-                    available: !facility.available
+                    available: !facility.available,
+                    building: facility.building,
+                    roomNumber: facility.roomNumber
                 })
             });
 
@@ -1422,12 +1556,24 @@ document.addEventListener("DOMContentLoaded", function () {
     async function handleFacilityCreate(event) {
         event.preventDefault();
 
+        const amenities = [];
+        if (amenityTv && amenityTv.checked) amenities.push(amenityTv.value);
+        if (amenityComputer && amenityComputer.checked) amenities.push(amenityComputer.value);
+        if (amenityAircon && amenityAircon.checked) amenities.push(amenityAircon.value);
+
+        let description = facilityDescription.value.trim();
+        if (amenities.length > 0) {
+            description = description + " wedge " + amenities.join(", ");
+        }
+
         const payload = {
             name: facilityName.value.trim(),
             type: facilityType.value.trim(),
-            description: facilityDescription.value.trim(),
+            description: description,
             location: facilityLocation.value.trim(),
-            capacity: Number(facilityCapacity.value)
+            capacity: Number(facilityCapacity.value),
+            building: facilityBuilding ? facilityBuilding.value : null,
+            roomNumber: facilityRoomNumber ? facilityRoomNumber.value : null
         };
 
         if (!payload.name || !payload.type || !payload.description ||
@@ -1817,23 +1963,68 @@ document.addEventListener("DOMContentLoaded", function () {
         showMessage(settingsMessage, "Settings saved.", true);
     }
 
-    function exportReservationsCsv() {
-        apiJson("/api/reservations").then(function (reservations) {
-            const rows = [["Requester", "Facility", "Start", "End", "Status", "Purpose"]];
-            reservations.forEach(function (r) {
-                rows.push([r.userName, r.facilityName, r.startTime, r.endTime, r.status, r.purpose]);
-            });
-            const csv = rows.map(function (row) {
-                return row.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
-            }).join("\n");
-            const blob = new Blob([csv], { type: "text/csv" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "reservations.csv";
-            a.click();
-            URL.revokeObjectURL(url);
-        }).catch(function (e) { /* ignore */ });
+    async function exportReservationsCsv() {
+        const reservations = await apiJson("/api/reservations");
+        const rows = [["Requester", "Facility", "Start", "End", "Status", "Purpose"]];
+        reservations.forEach(function (r) {
+            rows.push([r.userName, r.facilityName, r.startTime, r.endTime, r.status, r.purpose]);
+        });
+        const csv = rows.map(function (row) {
+            return row.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
+        }).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "reservations.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+    }
+    /* exported csv done */
+
+    /* ===== THEME ===== */
+
+    function getSavedTheme() {
+        try {
+            var saved = localStorage.getItem("campusTheme");
+            if (!saved && window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                return "dark";
+            }
+            return saved || "light";
+        } catch (e) {
+            return "light";
+        }
+    }
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (themeToggle) {
+            themeToggle.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+            themeToggle.setAttribute("aria-label",
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+        }
+        if (typeof Chart !== "undefined") {
+            Chart.defaults.color = theme === "dark" ? "#e5eee8" : "#24352c";
+            Chart.defaults.borderColor = theme === "dark" ? "#2f4438" : "#e2e9df";
+        }
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const next = current === "dark" ? "light" : "dark";
+        try { localStorage.setItem("campusTheme", next); } catch (e) {}
+        applyTheme(next);
+        // Re-render charts if admin dashboard is visible
+        if (state.user && state.user.role === "ADMIN") {
+            if (byId("adminPanelDashboard") && !byId("adminPanelDashboard").hidden) {
+                loadDashboard();
+            }
+            if (byId("adminPanelReports") && !byId("adminPanelReports").hidden) {
+                loadReports();
+            }
+        }
     }
 
     /* ===== SMALL HELPERS ===== */

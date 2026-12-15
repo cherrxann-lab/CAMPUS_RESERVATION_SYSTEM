@@ -12,6 +12,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -111,5 +112,69 @@ public class AuthController {
                 principal.getFullName(),
                 principal.getUsername(),
                 principal.getRole());
+    }
+
+    @PutMapping("/profile")
+    public UserResponseDTO updateProfile(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody ProfileUpdateRequest request) {
+
+        User user = authService.updateProfile(
+                principal.getId(),
+                request.getFullName(),
+                request.getEmail(),
+                request.getCurrentPassword(),
+                request.getNewPassword());
+
+        return UserResponseDTO.fromEntity(user);
+    }
+
+    public static class ProfileUpdateRequest {
+
+        @jakarta.validation.constraints.NotBlank(message = "Full name is required")
+        @jakarta.validation.constraints.Size(max = 255, message = "Full name must be 255 characters or fewer")
+        private String fullName;
+
+        @jakarta.validation.constraints.NotBlank(message = "Email is required")
+        @jakarta.validation.constraints.Email(message = "Enter a valid email address")
+        @jakarta.validation.constraints.Size(max = 255, message = "Email must be 255 characters or fewer")
+        private String email;
+
+        @jakarta.validation.constraints.NotBlank(message = "Current password is required")
+        private String currentPassword;
+
+        private String newPassword;
+
+        public String getFullName() {
+            return fullName;
+        }
+
+        public void setFullName(String fullName) {
+            this.fullName = fullName;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getCurrentPassword() {
+            return currentPassword;
+        }
+
+        public void setCurrentPassword(String currentPassword) {
+            this.currentPassword = currentPassword;
+        }
+
+        public String getNewPassword() {
+            return newPassword;
+        }
+
+        public void setNewPassword(String newPassword) {
+            this.newPassword = newPassword;
+        }
     }
 }
