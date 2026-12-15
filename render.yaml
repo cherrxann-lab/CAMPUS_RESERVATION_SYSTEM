@@ -8,10 +8,10 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: local
       - key: DB_URL
-        value: "jdbc:h2:mem:campus;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER"
+        value: "jdbc:postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require"
       - key: DB_USER
-        value: "sa"
+        value: "postgres.npxbvroeczduclahafli"
       - key: DB_PASSWORD
-        value: ""
-      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
-        value: "org.h2.Driver"
+        sync: false
+      - key: DB_SCHEMA
+        value: "campus_reservation"
