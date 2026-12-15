@@ -5,7 +5,6 @@ target/
 !**/src/test/**/target/
 
 ### Local secrets ###
-application-local.properties
 .env
 
 ### STS ###
