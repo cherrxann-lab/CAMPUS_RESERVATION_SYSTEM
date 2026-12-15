@@ -31,11 +31,7 @@
     <header class="navbar" id="siteNavbar">
         <a href="#home" class="logo" aria-label="CampusReserve home">
             <span class="logo-mark" aria-hidden="true">
-                <svg viewBox="0 0 32 32" width="34" height="34" fill="none">
-                    <path d="M16 4 3 10l13 6 13-6-13-6Z" fill="currentColor"/>
-                    <path d="M8 14v8c0 2 3.6 4 8 4s8-2 8-4v-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-                    <path d="M29 11v8" stroke="#57E6A1" stroke-width="2.2" stroke-linecap="round"/>
-                </svg>
+                <img src="images/campus-logo.png" alt="" class="logo-img">
             </span>
             <span class="logo-text"><span class="logo-campus">Campus</span><span class="logo-reserve">Reserve</span></span>
         </a>
@@ -70,16 +66,27 @@
             <button type="button" class="nav-theme" id="themeToggle" aria-label="Toggle dark mode">
                 <span class="theme-icon" aria-hidden="true">🌙</span><span class="theme-label">Dark</span>
             </button>
-            <button type="button" class="nav-notif" id="notificationBell" hidden>
-                <span class="notif-label">Notifications</span> <span id="notificationCount" class="badge">0</span>
+            <button type="button" class="nav-notif" id="notificationBell" hidden aria-label="Notifications">
+                <span class="notif-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </span>
+                <span id="notificationCount" class="badge">0</span>
             </button>
             <a href="#account" class="nav-signin" id="navLoginLink">Sign In</a>
             <button type="button" class="nav-signup" id="navSignUpButton">Sign Up</button>
             <div class="nav-user-box" id="navUserBox" hidden>
-                <span class="nav-user" id="navUserName"></span>
+                <span class="nav-profile-avatar" id="navUserAvatar" aria-hidden="true">A</span>
+                <span class="nav-profile-meta">
+                    <span class="nav-user" id="navUserName"></span>
+                    <span class="nav-profile-role" id="navUserRole"></span>
+                </span>
                 <button type="button" class="nav-logout" id="navLogoutButton">
-                    Log out
+                    Log Out
                 </button>
+            </div>
+            <div id="headerNotifDropdown" class="header-notif-dropdown" hidden>
+                <div class="notif-wedge-header">Notifications</div>
+                <div id="headerNotifList" class="notif-wedge-list"></div>
             </div>
         </div>
 
@@ -260,52 +267,7 @@
             </p>
 
             <div id="campusMap" class="campus-map">
-                <svg viewBox="0 0 600 400" class="facility-plan" role="img" aria-label="Facility floor plan">
-                    <rect x="0" y="0" width="600" height="400" fill="#eaf1e7"/>
-                    <!-- MCGAA -->
-                    <g class="building" data-building="MCGAA">
-                        <rect x="20" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="80" y="75" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MCGAA</text>
-                    </g>
-                    <!-- ABC -->
-                    <g class="building" data-building="ABC">
-                        <rect x="160" y="20" width="140" height="100" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="230" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABC</text>
-                        <text x="230" y="75" text-anchor="middle" fill="#174c38" font-size="11">108-112</text>
-                    </g>
-                    <!-- ABa -->
-                    <g class="building" data-building="ABa">
-                        <rect x="320" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="380" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABa</text>
-                        <text x="380" y="75" text-anchor="middle" fill="#174c38" font-size="11">101-103</text>
-                    </g>
-                    <!-- ABb -->
-                    <g class="building" data-building="ABb">
-                        <rect x="460" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="520" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABb</text>
-                        <text x="520" y="75" text-anchor="middle" fill="#174c38" font-size="11">104-107</text>
-                    </g>
-                    <!-- ABd -->
-                    <g class="building" data-building="ABd">
-                        <rect x="20" y="140" width="200" height="100" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="120" y="180" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABd</text>
-                        <text x="120" y="200" text-anchor="middle" fill="#174c38" font-size="11">113-122</text>
-                    </g>
-                    <!-- CB -->
-                    <g class="building" data-building="CB">
-                        <rect x="240" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="320" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">CB</text>
-                        <text x="320" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-105, 201-205</text>
-                        <text x="320" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-305, 401-405</text>
-                    </g>
-                    <!-- MRI -->
-                    <g class="building" data-building="MRI">
-                        <rect x="420" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/>
-                        <text x="500" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MRI</text>
-                        <text x="500" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-107, 201-212</text>
-                        <text x="500" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-317</text>
-                    </g>
-                </svg>
+                <img src="images/campus-map.jpg" alt="Grand Varitas campus map" class="campus-map-image">
             </div>
 
             <p class="muted">
@@ -362,6 +324,11 @@
                             </button>
                         </div>
                     </div>
+
+                    <label class="remember-me" for="loginRememberMe">
+                        <input type="checkbox" id="loginRememberMe" name="loginRememberMe">
+                        <span>Keep me logged in</span>
+                    </label>
 
                     <button type="submit" class="btn submit-btn" id="loginButton">
                         Log in
@@ -561,32 +528,87 @@
 
         <!-- Admin Section -->
         <section id="admin" class="section admin-section" hidden>
-            <div class="admin-topbar">
-                <div class="admin-breadcrumb" id="adminBreadcrumb">Dashboard</div>
-                <input type="search" id="adminSearch" class="admin-search" placeholder="Search reservations, users, facilities...">
-                <button type="button" class="btn btn-small btn-ghost" id="adminNotificationBell">
-                    Notifications <span id="adminNotifCount" class="badge">0</span>
-                </button>
-                <select id="adminDateFilter" class="admin-date-filter">
-                    <option value="today">Today</option>
-                    <option value="week" selected>This Week</option>
-                    <option value="month">This Month</option>
-                    <option value="custom">Custom Range</option>
-                </select>
-            </div>
+            <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+                <div class="admin-sidebar-brand">
+                    <span class="admin-brand-mark" aria-hidden="true">
+                        <img src="images/campus-logo.png" alt="" class="admin-brand-img">
+                    </span>
+                    <span class="admin-brand-text"><span>Campus</span><span class="admin-brand-accent">Reserve</span></span>
+                </div>
+                <p class="admin-sidebar-label">ADMIN PANEL</p>
+                <nav class="admin-nav" id="adminNav">
+                    <button type="button" class="admin-nav-item active" data-tab="dashboard">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span>Dashboard</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="reservations">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+                        <span>Reservations</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="facilities">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19"/><path d="M12 8h8v13"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>
+                        <span>Facilities</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="users">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Users</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="campusmap">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
+                        <span>Campus Map</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="reports">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>
+                        <span>Reports</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="calendar">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+                        <span>Calendar</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="maintenance">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                        <span>Maintenance</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="audit">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>
+                        <span>Audit Logs</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="settings">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+                <div class="admin-sidebar-footer">
+                    <span class="admin-sidebar-user" id="adminSidebarUser">Administrator</span>
+                    <button type="button" class="admin-sidebar-collapse" id="adminSidebarCollapse" aria-label="Collapse sidebar">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                </div>
+            </aside>
+            <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
 
-            <div class="admin-tabs" id="adminTabs">
-                <button type="button" class="admin-tab active" data-tab="dashboard">Dashboard</button>
-                <button type="button" class="admin-tab" data-tab="reservations">Reservations</button>
-                <button type="button" class="admin-tab" data-tab="facilities">Facilities</button>
-                <button type="button" class="admin-tab" data-tab="users">Users</button>
-                <button type="button" class="admin-tab" data-tab="campusmap">Campus Map</button>
-                <button type="button" class="admin-tab" data-tab="reports">Reports</button>
-                <button type="button" class="admin-tab" data-tab="calendar">Calendar</button>
-                <button type="button" class="admin-tab" data-tab="maintenance">Maintenance</button>
-                <button type="button" class="admin-tab" data-tab="audit">Audit Log</button>
-                <button type="button" class="admin-tab" data-tab="settings">Settings</button>
-            </div>
+            <div class="admin-main">
+                <div class="admin-page-header">
+                    <div class="admin-page-heading">
+                        <button type="button" class="admin-mobile-menu" id="adminSidebarToggle" aria-label="Open admin menu">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                        <div>
+                            <h1 id="adminPageTitle">Dashboard</h1>
+                            <p class="admin-page-description" id="adminPageDescription">Overview of campus reservations and room availability.</p>
+                        </div>
+                    </div>
+                    <div class="admin-page-controls">
+                        <input type="search" id="adminSearch" class="admin-search" placeholder="Search reservations, users, facilities..." aria-label="Search admin records">
+                        <select id="adminDateFilter" class="admin-date-filter" aria-label="Date filter">
+                            <option value="all" selected>All Dates</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                </div>
 
             <!-- Dashboard panel -->
             <div class="admin-panel" id="adminPanelDashboard">
@@ -594,25 +616,37 @@
 
                 <div class="admin-charts">
                     <div class="chart-card">
-                        <h3>Weekly Reservation Trends</h3>
-                        <canvas id="trendsChart"></canvas>
+                        <div class="chart-card-head">
+                            <div>
+                                <h3>Weekly Reservation Trends</h3>
+                                <p class="muted">Reservations over the last 7 days</p>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="trendsChart"></canvas></div>
                     </div>
                     <div class="chart-card">
-                        <h3>Facility Utilization</h3>
-                        <canvas id="utilizationChart"></canvas>
+                        <div class="chart-card-head">
+                            <div>
+                                <h3>Facility Utilization</h3>
+                                <p class="muted">Rooms grouped by category</p>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="utilizationChart"></canvas></div>
                         <p class="muted" id="utilizationRate"></p>
                     </div>
                 </div>
 
-                <h3 class="admin-subheading">Recent Reservation Requests</h3>
-                <div id="adminRecentReservations" class="table-wrap"></div>
-
-                <h3 class="admin-subheading">Facility Availability</h3>
-                <div id="adminFacilityAvailability" class="facility-availability-list"></div>
-
-                <h3 class="admin-subheading">Campus Map Preview</h3>
-                <p class="muted">Open the Campus Map tab for the full interactive map.</p>
-                <button type="button" class="btn btn-small" id="viewFullMap">View Map</button>
+                <div class="admin-dashboard-grid">
+                    <div class="admin-card">
+                        <h3 class="admin-subheading">Recent Reservation Requests</h3>
+                        <div id="adminRecentReservations" class="table-wrap"></div>
+                    </div>
+                    <div class="admin-card">
+                        <h3 class="admin-subheading">Facility Availability</h3>
+                        <div id="adminFacilityAvailability" class="facility-availability-list"></div>
+                        <button type="button" class="btn btn-small btn-ghost" id="viewFullMap">View Campus Map</button>
+                    </div>
+                </div>
             </div>
 
             <!-- Reservations panel -->
@@ -636,144 +670,104 @@
 
             <!-- Facilities panel -->
             <div class="admin-panel" id="adminPanelFacilities" hidden>
-                <p class="section-description">
-                    Add a facility, change its availability, or remove it.
-                </p>
+                <div class="admin-section-header admin-section-actions">
+                    <button type="button" class="btn btn-mint" id="addFacilityButton">+ Add Facility</button>
+                </div>
 
-                <form id="facilityForm" class="facility-form" novalidate>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="facilityName">Name</label>
-                            <input type="text" id="facilityName" required>
-                        </div>
+                <div class="admin-summary-grid" id="facilitySummary"></div>
+                <p id="facilityMessage" class="form-message" aria-live="polite"></p>
 
-                        <div class="form-group">
-                            <label for="facilityType">Type</label>
-                            <input
-                                type="text"
-                                id="facilityType"
-                                placeholder="LABORATORY, GYMNASIUM, ..."
-                                required
-                            >
-                        </div>
+                <div class="admin-filter-card">
+                    <div class="admin-filter-grid facility-filter-grid">
+                        <input type="search" id="facilitySearch" placeholder="Search room name or ID" aria-label="Search rooms">
+                        <select id="facilityCategoryFilter" aria-label="Room category">
+                            <option value="">All categories</option>
+                        </select>
+                        <select id="facilityBuildingFilter" aria-label="Building">
+                            <option value="">All buildings</option>
+                        </select>
+                        <select id="facilityStatusFilter" aria-label="Availability status">
+                            <option value="">All statuses</option>
+                            <option value="AVAILABLE">Available</option>
+                            <option value="RESERVED">Reserved</option>
+                            <option value="IN_USE">Currently In Use</option>
+                            <option value="UNDER_MAINTENANCE">Under Maintenance</option>
+                            <option value="UNAVAILABLE">Unavailable</option>
+                        </select>
+                        <input type="date" id="facilityDate" aria-label="Availability date">
+                        <input type="time" id="facilityStartTime" aria-label="Start time">
+                        <input type="time" id="facilityEndTime" aria-label="End time">
+                        <button type="button" class="btn btn-small btn-ghost" id="facilityResetFilters">Reset</button>
                     </div>
+                    <p class="muted" id="facilityFilterNote">Showing real-time room status.</p>
+                </div>
 
-                    <div class="form-group">
-                        <label for="facilityDescription">Description</label>
-                        <input type="text" id="facilityDescription" required>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="facilityLocation">Location</label>
-                            <input type="text" id="facilityLocation" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="facilityCapacity">Capacity</label>
-                            <input type="number" id="facilityCapacity" min="1" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="facilityBuilding">Building</label>
-                            <select id="facilityBuilding"><option value="">Select building</option></select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="facilityRoomNumber">Room</label>
-                            <select id="facilityRoomNumber"><option value="">Select room</option></select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Amenities</label>
-                        <div class="amenity-options">
-                            <label><input type="checkbox" id="amenityTv" value="with TV"> with TV</label>
-                            <label><input type="checkbox" id="amenityComputer" value="with computer"> with computer</label>
-                            <label><input type="checkbox" id="amenityAircon" value="with aircon"> with aircon</label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn submit-btn" id="facilityButton">
-                        Add Facility
-                    </button>
-
-                    <p id="facilityMessage" class="form-message" aria-live="polite"></p>
-                </form>
-
-                <div id="adminFacilities" class="facility-admin-list"></div>
+                <div id="adminFacilities" class="table-wrap admin-table-wrap"></div>
             </div>
 
             <!-- Users panel -->
             <div class="admin-panel" id="adminPanelUsers" hidden>
-                <p id="userMessage" class="form-message" aria-live="polite"></p>
-
-                <div class="admin-filter-row">
-                    <input type="text" id="userSearch" placeholder="Search by name or email">
-                    <select id="userRoleFilter">
-                        <option value="">All roles</option>
-                        <option value="STUDENT">Student</option>
-                        <option value="FACULTY">Faculty</option>
-                        <option value="STAFF">Staff</option>
-                        <option value="ADMIN">Admin</option>
-                    </select>
+                <div class="admin-section-header admin-section-actions">
+                    <button type="button" class="btn btn-mint" id="addUserButton">+ Add User</button>
                 </div>
 
-                <h3 class="admin-subheading">Create Faculty Account</h3>
-                <form id="facultyForm" class="facility-form" novalidate>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="facultyName">Full Name</label>
-                            <input type="text" id="facultyName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="facultyEmail">Email</label>
-                            <input type="email" id="facultyEmail" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="facultyPassword">Password</label>
-                        <input type="password" id="facultyPassword" required>
-                    </div>
-                    <button type="submit" class="btn submit-btn" id="facultyButton">
-                        Create Faculty Account
-                    </button>
-                </form>
+                <p id="userMessage" class="form-message" aria-live="polite"></p>
 
-                <h3 class="admin-subheading">User Management</h3>
-                <div id="adminUsers" class="table-wrap"></div>
+                <div class="admin-filter-card">
+                    <div class="admin-filter-grid user-filter-grid">
+                        <input type="search" id="userSearch" placeholder="Search by name or email" aria-label="Search users">
+                        <select id="userRoleFilter" aria-label="Filter by role">
+                            <option value="">All roles</option>
+                            <option value="STUDENT">Student</option>
+                            <option value="FACULTY">Faculty</option>
+                            <option value="STAFF">Staff</option>
+                            <option value="DEPARTMENT_COORDINATOR">Department Coordinator</option>
+                            <option value="ADMIN">Administrator</option>
+                        </select>
+                        <select id="userStatusFilter" aria-label="Filter by account status">
+                            <option value="">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <select id="userSort" aria-label="Sort users">
+                            <option value="name-asc">Name (A–Z)</option>
+                            <option value="name-desc">Name (Z–A)</option>
+                            <option value="date-desc">Newest first</option>
+                            <option value="date-asc">Oldest first</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="adminUsers" class="table-wrap admin-table-wrap"></div>
+                <div id="userPagination" class="pagination"></div>
             </div>
 
             <!-- Campus Map panel -->
             <div class="admin-panel" id="adminPanelCampusMap" hidden>
                 <div id="adminCampusMap" class="campus-map">
-                    <svg viewBox="0 0 600 400" class="facility-plan" role="img" aria-label="Facility floor plan">
-                        <rect x="0" y="0" width="600" height="400" fill="#eaf1e7"/>
-                        <g class="building" data-building="MCGAA"><rect x="20" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="80" y="75" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MCGAA</text></g>
-                        <g class="building" data-building="ABC"><rect x="160" y="20" width="140" height="100" fill="#d8edbd" stroke="#174c38"/><text x="230" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABC</text><text x="230" y="75" text-anchor="middle" fill="#174c38" font-size="11">108-112</text></g>
-                        <g class="building" data-building="ABa"><rect x="320" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="380" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABa</text><text x="380" y="75" text-anchor="middle" fill="#174c38" font-size="11">101-103</text></g>
-                        <g class="building" data-building="ABb"><rect x="460" y="20" width="120" height="100" fill="#d8edbd" stroke="#174c38"/><text x="520" y="55" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABb</text><text x="520" y="75" text-anchor="middle" fill="#174c38" font-size="11">104-107</text></g>
-                        <g class="building" data-building="ABd"><rect x="20" y="140" width="200" height="100" fill="#d8edbd" stroke="#174c38"/><text x="120" y="180" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">ABd</text><text x="120" y="200" text-anchor="middle" fill="#174c38" font-size="11">113-122</text></g>
-                        <g class="building" data-building="CB"><rect x="240" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/><text x="320" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">CB</text><text x="320" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-105, 201-205</text><text x="320" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-305, 401-405</text></g>
-                        <g class="building" data-building="MRI"><rect x="420" y="140" width="160" height="240" fill="#d8edbd" stroke="#174c38"/><text x="500" y="250" text-anchor="middle" fill="#174c38" font-size="14" font-weight="700">MRI</text><text x="500" y="270" text-anchor="middle" fill="#174c38" font-size="11">101-107, 201-212</text><text x="500" y="288" text-anchor="middle" fill="#174c38" font-size="11">301-317</text></g>
-                    </svg>
+                    <img src="images/campus-map.jpg" alt="Grand Varitas campus map" class="campus-map-image">
                 </div>
                 <div id="adminMapDetails" class="muted"></div>
             </div>
 
             <!-- Reports panel -->
             <div class="admin-panel" id="adminPanelReports" hidden>
-                <div class="admin-stats" id="reportStats"></div>
                 <div class="admin-charts">
-                    <div class="chart-card"><h3>Reservations by Status</h3><canvas id="statusChart"></canvas></div>
-                    <div class="chart-card"><h3>Most Reserved Facilities</h3><canvas id="facilityChart"></canvas></div>
+                    <div class="chart-card">
+                        <div class="chart-card-head"><div><h3>Reservations by Status</h3><p class="muted">All reservations grouped by status</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="statusChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-head"><div><h3>Most Reserved Facilities</h3><p class="muted">Reservation count per room</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="facilityChart"></canvas></div>
+                    </div>
                 </div>
-                <h3 class="admin-subheading">Reservation Trends</h3>
-                <div id="reportTable" class="table-wrap"></div>
-                <div class="admin-filter-row">
-                    <button type="button" class="btn btn-small" id="exportCsv">Export CSV</button>
+                <div class="admin-card">
+                    <h3 class="admin-subheading">Reservation Trends</h3>
+                    <div id="reportTable" class="table-wrap"></div>
+                    <div class="admin-filter-row">
+                        <button type="button" class="btn btn-small" id="exportCsv">Export CSV</button>
+                    </div>
                 </div>
             </div>
 
@@ -896,6 +890,233 @@
             <div class="admin-panel" id="adminPanelAudit" hidden>
                 <div id="adminAudit" class="table-wrap"></div>
             </div>
+            </div><!-- /.admin-main -->
+
+            <!-- Add / Edit User modal -->
+            <div class="admin-modal" id="userModal" hidden>
+                <div class="admin-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+                    <div class="admin-modal-header">
+                        <h2 id="userModalTitle">Add New User</h2>
+                        <button type="button" class="admin-modal-close" data-close-modal="userModal" aria-label="Close">×</button>
+                    </div>
+                    <form id="userModalForm" class="admin-modal-form" novalidate>
+                        <input type="hidden" id="userId">
+                        <div class="form-group">
+                            <label for="userFullName">Full Name</label>
+                            <input type="text" id="userFullName" autocomplete="off" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmail">Email Address</label>
+                            <input type="email" id="userEmail" autocomplete="off" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userPassword">Password</label>
+                                <input type="password" id="userPassword" autocomplete="new-password">
+                                <small class="muted" id="userPasswordHint">8–72 characters.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="userConfirmPassword">Confirm Password</label>
+                                <input type="password" id="userConfirmPassword" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userRole">User Role</label>
+                                <select id="userRole">
+                                    <option value="STUDENT">Student</option>
+                                    <option value="FACULTY">Faculty / Teacher</option>
+                                    <option value="STAFF">Staff</option>
+                                    <option value="ADMIN">Administrator</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="userStatus">Account Status</label>
+                                <select id="userStatus">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="userModalMessage" class="form-message" aria-live="polite"></p>
+                        <div class="admin-modal-actions">
+                            <button type="button" class="btn btn-ghost" data-close-modal="userModal">Cancel</button>
+                            <button type="submit" class="btn btn-mint" id="userModalSubmit">Create User</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- User details modal -->
+            <div class="admin-modal" id="userDetailsModal" hidden>
+                <div class="admin-modal-dialog admin-modal-wide" role="dialog" aria-modal="true" aria-labelledby="userDetailsTitle">
+                    <div class="admin-modal-header">
+                        <h2 id="userDetailsTitle">User Details</h2>
+                        <button type="button" class="admin-modal-close" data-close-modal="userDetailsModal" aria-label="Close">×</button>
+                    </div>
+                    <div id="userDetailsContent" class="admin-modal-body"></div>
+                </div>
+            </div>
+
+            <!-- Add / Edit Facility modal -->
+            <div class="admin-modal" id="facilityModal" hidden>
+                <div class="admin-modal-dialog admin-modal-wide" role="dialog" aria-modal="true" aria-labelledby="facilityModalTitle">
+                    <div class="admin-modal-header">
+                        <h2 id="facilityModalTitle">Add Facility</h2>
+                        <button type="button" class="admin-modal-close" data-close-modal="facilityModal" aria-label="Close">×</button>
+                    </div>
+                    <form id="facilityModalForm" class="admin-modal-form" novalidate>
+                        <input type="hidden" id="facilityId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityModalName">Room Name</label>
+                                <input type="text" id="facilityModalName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityRoomId">Room ID</label>
+                                <input type="text" id="facilityRoomId" placeholder="e.g. 101" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="facilityModalDescription">Room Description</label>
+                            <textarea id="facilityModalDescription" rows="3" required></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityModalBuilding">Building</label>
+                                <input type="text" id="facilityModalBuilding" list="facilityBuildingList" required>
+                                <datalist id="facilityBuildingList"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityModalFloor">Floor</label>
+                                <input type="number" id="facilityModalFloor" min="0" step="1">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityModalCategory">Room Category</label>
+                                <select id="facilityModalCategory" required>
+                                    <option value="Classroom">Classroom</option>
+                                    <option value="Laboratory">Laboratory</option>
+                                    <option value="Meeting Room">Meeting Room</option>
+                                    <option value="Conference Room">Conference Room</option>
+                                    <option value="Lecture Room">Lecture Room</option>
+                                    <option value="Audio-Visual Room">Audio-Visual Room</option>
+                                    <option value="Sports Facility">Sports Facility</option>
+                                    <option value="Other Facilities">Other Facilities</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityModalCapacity">Maximum Capacity</label>
+                                <input type="number" id="facilityModalCapacity" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="facilityModalAmenities">Equipment / Amenities</label>
+                            <input type="text" id="facilityModalAmenities" placeholder="e.g. Projector, whiteboard, air conditioning">
+                        </div>
+                        <div class="form-group">
+                            <label for="facilityModalPhotoUrl">Room Image URL</label>
+                            <input type="url" id="facilityModalPhotoUrl" placeholder="https://example.com/room.jpg">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityModalOpening">Opening Time</label>
+                                <input type="time" id="facilityModalOpening" value="08:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityModalClosing">Closing Time</label>
+                                <input type="time" id="facilityModalClosing" value="18:00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Operating Days</label>
+                            <div class="day-options">
+                                <label><input type="checkbox" class="facility-day-checkbox" value="MON" checked> Mon</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="TUE" checked> Tue</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="WED" checked> Wed</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="THU" checked> Thu</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="FRI" checked> Fri</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="SAT" checked> Sat</label>
+                                <label><input type="checkbox" class="facility-day-checkbox" value="SUN"> Sun</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="facilityModalInitialStatus">Initial Availability Status</label>
+                            <select id="facilityModalInitialStatus">
+                                <option value="AVAILABLE">Available</option>
+                                <option value="UNAVAILABLE">Unavailable</option>
+                            </select>
+                        </div>
+                        <p id="facilityModalMessage" class="form-message" aria-live="polite"></p>
+                        <div class="admin-modal-actions">
+                            <button type="button" class="btn btn-ghost" data-close-modal="facilityModal">Cancel</button>
+                            <button type="submit" class="btn btn-mint" id="facilityModalSubmit">Save Facility</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Facility details modal -->
+            <div class="admin-modal" id="facilityDetailsModal" hidden>
+                <div class="admin-modal-dialog admin-modal-wide" role="dialog" aria-modal="true" aria-labelledby="facilityDetailsTitle">
+                    <div class="admin-modal-header">
+                        <h2 id="facilityDetailsTitle">Room Details</h2>
+                        <button type="button" class="admin-modal-close" data-close-modal="facilityDetailsModal" aria-label="Close">×</button>
+                    </div>
+                    <div id="facilityDetailsContent" class="admin-modal-body"></div>
+                </div>
+            </div>
+
+            <!-- Schedule maintenance modal -->
+            <div class="admin-modal" id="facilityMaintenanceModal" hidden>
+                <div class="admin-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="facilityMaintenanceTitle">
+                    <div class="admin-modal-header">
+                        <h2 id="facilityMaintenanceTitle">Schedule Maintenance</h2>
+                        <button type="button" class="admin-modal-close" data-close-modal="facilityMaintenanceModal" aria-label="Close">×</button>
+                    </div>
+                    <form id="facilityMaintenanceForm" class="admin-modal-form" novalidate>
+                        <input type="hidden" id="facilityMaintenanceFacilityId">
+                        <p class="muted" id="facilityMaintenanceRoom"></p>
+                        <div class="form-group">
+                            <label for="facilityMaintenanceDescription">Description</label>
+                            <input type="text" id="facilityMaintenanceDescription" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityMaintenancePriority">Priority</label>
+                                <select id="facilityMaintenancePriority">
+                                    <option value="LOW">Low</option>
+                                    <option value="MEDIUM" selected>Medium</option>
+                                    <option value="HIGH">High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityMaintenanceStatus">Status</label>
+                                <select id="facilityMaintenanceStatus">
+                                    <option value="SCHEDULED" selected>Scheduled</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="facilityMaintenanceStart">Start</label>
+                                <input type="datetime-local" id="facilityMaintenanceStart" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="facilityMaintenanceEnd">End</label>
+                                <input type="datetime-local" id="facilityMaintenanceEnd" required>
+                            </div>
+                        </div>
+                        <p id="facilityMaintenanceMessage" class="form-message" aria-live="polite"></p>
+                        <div class="admin-modal-actions">
+                            <button type="button" class="btn btn-ghost" data-close-modal="facilityMaintenanceModal">Cancel</button>
+                            <button type="submit" class="btn btn-mint" id="facilityMaintenanceSubmit">Schedule Maintenance</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -917,5 +1138,6 @@
     </div>
 
     <script src="js/script.js"></script>
+    <script src="js/admin.js"></script>
 </body>
 </html>

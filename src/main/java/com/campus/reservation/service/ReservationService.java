@@ -179,11 +179,15 @@ public class ReservationService {
                     "This facility is not currently available.");
         }
 
-        if (facility.getStatus() != null
-                && !"AVAILABLE".equalsIgnoreCase(facility.getStatus())) {
-            throw new IllegalArgumentException(
-                    "This facility is currently " + facility.getStatus().toLowerCase()
-                            + ".");
+        if (facility.getStatus() != null) {
+            String facilityStatus = facility.getStatus().trim().toUpperCase();
+            if (facilityStatus.equals("UNAVAILABLE")
+                    || facilityStatus.equals("DISABLED")
+                    || facilityStatus.equals("ARCHIVED")) {
+                throw new IllegalArgumentException(
+                        "This facility is currently " + facilityStatus.toLowerCase()
+                                + ".");
+            }
         }
 
         if (maintenanceRepository != null
@@ -251,6 +255,15 @@ public class ReservationService {
         if (!facility.isAvailable()) {
             throw new IllegalArgumentException(
                     "This facility is not available.");
+        }
+
+        if (maintenanceRepository != null
+                && !maintenanceRepository.findConflicts(
+                        facility.getId(),
+                        reservation.getStartTime(),
+                        reservation.getEndTime()).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "This facility is under maintenance during that time.");
         }
 
         boolean conflict = reservationRepository.findConflicts(

@@ -63,6 +63,10 @@ public class Facility {
     @Size(max = 500, message = "Photo URL must be 500 characters or fewer")
     private String photoUrl;
 
+    @Size(max = 1000, message = "Amenities must be 1000 characters or fewer")
+    @Column(length = 1000)
+    private String amenities;
+
     private String operatingHours;
 
     private String bookingDays;
@@ -175,6 +179,9 @@ public class Facility {
 
     public String getPhotoUrl() { return photoUrl; }
     public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public String getAmenities() { return amenities; }
+    public void setAmenities(String amenities) { this.amenities = amenities; }
 
     public String getOperatingHours() { return operatingHours; }
     public void setOperatingHours(String operatingHours) { this.operatingHours = operatingHours; }

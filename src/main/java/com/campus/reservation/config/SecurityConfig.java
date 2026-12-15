@@ -1,6 +1,7 @@
 
 package com.campus.reservation.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.RememberMeServices;
+import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -47,9 +50,27 @@ public class SecurityConfig {
     }
 
     @Bean
+    public TokenBasedRememberMeServices rememberMeServices(
+            UserDetailsService userDetailsService,
+            @Value("${app.remember-me.key}") String rememberMeKey) {
+
+        TokenBasedRememberMeServices services = new TokenBasedRememberMeServices(
+                rememberMeKey,
+                userDetailsService,
+                TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256);
+        services.setParameter("remember-me");
+        services.setAlwaysRemember(true);
+        services.setTokenValiditySeconds(30 * 24 * 60 * 60);
+        services.setCookieName("CAMPUS_REMEMBER_ME");
+        services.setUseSecureCookie(false);
+        return services;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityContextRepository securityContextRepository,
+            RememberMeServices rememberMeServices,
             AuthenticationEntryPoint authenticationEntryPoint,
             AccessDeniedHandler accessDeniedHandler) throws Exception {
 
@@ -70,6 +91,9 @@ public class SecurityConfig {
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+
+                .rememberMe(remember -> remember
+                        .rememberMeServices(rememberMeServices))
 
                 .authorizeHttpRequests(auth -> auth
 
