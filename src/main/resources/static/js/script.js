@@ -95,7 +95,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const adminSearch = byId("adminSearch");
     const adminNotificationBell = byId("adminNotificationBell");
     const adminNotifCount = byId("adminNotifCount");
-    const adminProfileName = byId("adminProfileName");
     const adminDateFilter = byId("adminDateFilter");
     const adminPanelDashboard = byId("adminPanelDashboard");
     const adminPanelCampusMap = byId("adminPanelCampusMap");
@@ -213,6 +212,23 @@ document.addEventListener("DOMContentLoaded", function () {
                 const target = byId("notifications");
                 if (target) target.scrollIntoView({ behavior: "smooth" });
             });
+        }
+        function applyAdminTopbarFilters() {
+            if (adminPanelReservations && !adminPanelReservations.hidden) {
+                if (resSearch && adminSearch) resSearch.value = adminSearch.value;
+                if (resDateFilter && adminDateFilter) resDateFilter.value = adminDateFilter.value;
+                if (typeof loadAdminReservations === "function") loadAdminReservations();
+            } else if (adminPanelUsers && !adminPanelUsers.hidden) {
+                if (userSearch && adminSearch) userSearch.value = adminSearch.value;
+                if (typeof loadAdminUsers === "function") loadAdminUsers();
+            }
+        }
+        if (adminSearch) {
+            adminSearch.addEventListener("input", applyAdminTopbarFilters);
+            adminSearch.addEventListener("change", applyAdminTopbarFilters);
+        }
+        if (adminDateFilter) {
+            adminDateFilter.addEventListener("change", applyAdminTopbarFilters);
         }
         if (resApplyFilters) {
             resApplyFilters.addEventListener("click", async function () {
@@ -436,7 +452,6 @@ document.addEventListener("DOMContentLoaded", function () {
             loadNotifications();
 
             if (isAdmin) {
-                if (adminProfileName) adminProfileName.textContent = user.fullName;
                 loadFacilities();
                 loadAdminReservations();
                 loadAnalytics();
