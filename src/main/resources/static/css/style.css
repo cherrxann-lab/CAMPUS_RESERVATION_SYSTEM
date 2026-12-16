@@ -687,7 +687,8 @@ html[data-theme="dark"] .remember-me {
 .admin-section {
     background: var(--white);
     text-align: left;
-    display: flex;
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
 }
 
 .admin-section > .subtitle,
@@ -2639,7 +2640,7 @@ body.admin-mode .notif-fab {
 .admin-sidebar {
     position: sticky;
     top: 68px;
-    align-self: flex-start;
+    align-self: start;
     height: calc(100vh - 68px);
     width: 264px;
     z-index: 200;
@@ -2823,16 +2824,20 @@ body.admin-sidebar-collapsed .admin-sidebar-collapse svg {
     transform: rotate(180deg);
 }
 
+body.admin-sidebar-collapsed .admin-section {
+    grid-template-columns: 84px minmax(0, 1fr);
+}
+
 body.admin-sidebar-collapsed .admin-sidebar {
     width: 84px;
 }
 
 /* --- Admin main content --- */
 .admin-main {
-    flex: 1 1 auto;
     min-width: 0;
+    width: 100%;
     padding: 26px 28px 48px;
-    transition: none;
+    overflow-x: hidden;
 }
 
 .admin-page-header {
@@ -3823,6 +3828,10 @@ html[data-theme="dark"] .detail-description {
 @media (max-width: 1024px) {
     body.admin-mode main {
         padding-top: 68px;
+    }
+
+    .admin-section {
+        display: block !important;
     }
 
     .admin-sidebar,

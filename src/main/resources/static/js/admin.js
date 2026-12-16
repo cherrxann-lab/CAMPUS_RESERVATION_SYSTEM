@@ -268,9 +268,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function switchAdminTab(tab) {
+    function switchAdminTab(tab, syncHash) {
         const key = TAB_META[tab] ? tab : "dashboard";
         admin.activeTab = key;
+        if (syncHash !== false) {
+            const newHash = "#admin-" + key;
+            if (window.location.hash !== newHash) {
+                try { history.replaceState(null, "", newHash); } catch (e) { window.location.hash = newHash; }
+            }
+        }
         document.querySelectorAll(".admin-nav-item").forEach(function (item) {
             const active = item.getAttribute("data-tab") === key;
             item.classList.toggle("active", active);
@@ -1651,7 +1657,9 @@ document.addEventListener("DOMContentLoaded", function () {
     async function loadInitialAdmin() {
         updateSidebarUser();
         applySidebarState();
-        switchAdminTab("dashboard");
+        const hash = (window.location.hash || "").replace("#", "");
+        const initialTab = hash.indexOf("admin-") === 0 ? hash.replace("admin-", "") : "dashboard";
+        switchAdminTab(TAB_META[initialTab] ? initialTab : "dashboard");
         await Promise.all([loadUsers(), loadReservations(), loadFacilityStatuses()]);
         await updateDashboardStats();
         CA.loadSettingsFromDb();
@@ -1691,6 +1699,17 @@ document.addEventListener("DOMContentLoaded", function () {
             loadReports();
         }
     }
+
+    // Sync admin tab with URL hash
+    window.addEventListener("hashchange", function () {
+        const hash = (window.location.hash || "").replace("#", "");
+        if (hash.indexOf("admin-") === 0) {
+            const tab = hash.replace("admin-", "");
+            if (TAB_META[tab]) {
+                switchAdminTab(tab, false);
+            }
+        }
+    });
 
     CA.onSessionChange = onSessionChange;
     CA.refreshFacilityTable = refreshFacilityTable;
