@@ -63,6 +63,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const bookingNote = byId("bookingNote");
     const submitButton = reservationForm.querySelector("button[type='submit']");
 
+    const facilitiesSection = byId("facilities");
+    const facilitiesLink = byId("facilitiesLink");
+
     const myReservationsSection = byId("my-reservations");
     const myCalendarSection = byId("my-calendar");
     const myCalendarLink = byId("myCalendarLink");
@@ -601,6 +604,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (profileSection) {
             profileSection.hidden = !user;
         }
+
+        // The facility list (the rooms) belongs to the signed-in dashboard,
+        // so guests do not see it on the landing page.
+        if (facilitiesSection) {
+            facilitiesSection.hidden = !user;
+        }
+        if (facilitiesLink) {
+            facilitiesLink.hidden = !user;
+        }
         if (user && !isAdmin && myCalendarSection && !myCalendarSection.hidden) {
             loadUserCalendar();
         }
@@ -847,6 +859,8 @@ document.addEventListener("DOMContentLoaded", function () {
             profileNewPassword.value = "";
         } catch (error) {
             showMessage(profileMessage, error.message, false);
+        } finally {
+            // Always give the button back, also after a successful save.
             setBusy(profileButton, false, "Saving...", "Save Profile");
         }
     }
@@ -1716,7 +1730,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 activeToggle.className = "btn btn-small btn-ghost";
                 activeToggle.textContent = u.active === false ? "Activate" : "Deactivate";
                 activeToggle.addEventListener("click", async function () {
-                    setBusy(activeToggle, true, "Saving...", activeToggle.textContent);
+                    // Remember the real label; it is replaced while saving.
+                    const idleLabel = activeToggle.textContent;
+                    setBusy(activeToggle, true, "Saving...", idleLabel);
                     try {
                         await apiJson("/api/users/" + u.id + "/active", {
                             method: "PUT",
@@ -1726,7 +1742,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         await loadAdminUsers();
                     } catch (error) {
                         showMessage(userMessage, error.message, false);
-                        setBusy(activeToggle, false, "Saving...", activeToggle.textContent);
+                        setBusy(activeToggle, false, "Saving...", idleLabel);
                     }
                 });
                 activeCell.appendChild(activeToggle);
