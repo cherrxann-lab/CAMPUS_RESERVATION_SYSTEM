@@ -1500,13 +1500,21 @@ section[id] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+    border-radius: 50%;
+    background: #ffffff;
     color: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
 }
 
 .logo-img {
     display: block;
-    width: auto;
-    height: 34px;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .logo-text {
@@ -2350,10 +2358,15 @@ html[data-theme="dark"] .hero .hero-content .hero-description {
         font-size: 1.22rem;
     }
 
-    .logo-mark svg,
+    .logo-mark {
+        width: 36px;
+        height: 36px;
+        padding: 3px;
+    }
+
     .logo-img {
-        width: auto;
-        height: 30px;
+        width: 100%;
+        height: 100%;
     }
 
     .hero {
@@ -2561,6 +2574,31 @@ body.admin-mode .nav-user-box {
     font-weight: 800;
 }
 
+.nav-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 4px 4px;
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.nav-profile-link:hover {
+    background: rgba(87, 230, 161, 0.16);
+}
+
+body:not(.admin-mode) .nav-profile-link:hover {
+    background: rgba(18, 60, 43, 0.08);
+}
+
+.nav-profile-link:focus-visible {
+    outline: 2px solid #57E6A1;
+    outline-offset: 2px;
+}
+
 .nav-profile-meta {
     display: inline-flex;
     flex-direction: column;
@@ -2667,13 +2705,19 @@ body.admin-mode .notif-fab {
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    padding: 4px;
+    border-radius: 50%;
+    background: #ffffff;
     color: #ffffff;
 }
 
 .admin-brand-img {
     display: block;
-    width: auto;
-    height: 32px;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .admin-brand-text {
@@ -2743,8 +2787,26 @@ body.admin-mode .notif-fab {
     opacity: 1;
 }
 
+.admin-sidebar-footer .admin-nav-item {
+    width: 100%;
+}
+
+.admin-nav-logout {
+    color: #ffb4a8;
+}
+
+.admin-nav-logout:hover {
+    background: rgba(220, 80, 60, 0.18);
+    color: #ffffff;
+}
+
+.signed-in-card [data-logout] {
+    margin-top: 10px;
+}
+
 .admin-sidebar-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -2834,7 +2896,11 @@ body.admin-sidebar-collapsed .admin-main {
 /* --- Admin main content --- */
 .admin-main {
     min-width: 0;
-    width: 100%;
+    /* Never use width: 100% here: added to the sidebar offset it would
+       push the content past the right edge of the screen. */
+    width: auto;
+    max-width: 100%;
+    box-sizing: border-box;
     margin-left: 264px;
     padding: 26px 28px 48px;
     overflow-x: hidden;
@@ -4026,10 +4092,15 @@ html[data-theme="dark"] .detail-description {
         font-size: 1rem;
     }
 
-    body.admin-mode .logo-mark svg,
+    body.admin-mode .logo-mark {
+        width: 32px;
+        height: 32px;
+        padding: 3px;
+    }
+
     body.admin-mode .logo-img {
-        width: auto;
-        height: 26px;
+        width: 100%;
+        height: 100%;
     }
 
     body.admin-mode .nav-auth {

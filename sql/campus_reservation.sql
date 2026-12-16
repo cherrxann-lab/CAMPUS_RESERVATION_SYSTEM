@@ -81,7 +81,28 @@ CREATE TABLE IF NOT EXISTS reservation (
 ) ENGINE = InnoDB;
 
 -- ============================================================
--- 4. INITIAL FACILITY DATA (32 FACILITIES)
+-- 4. PROFILE PHOTO TABLE
+-- ============================================================
+-- One photo per user. photo_data holds a base64 data URL.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS profile_photos (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    photo_data MEDIUMTEXT NOT NULL,
+    content_type VARCHAR(100) DEFAULT NULL,
+    updated_at DATETIME(6) DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_profile_photos_user (user_id),
+
+    CONSTRAINT fk_profile_photos_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user` (id)
+        ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- ============================================================
+-- 5. INITIAL FACILITY DATA (32 FACILITIES)
 -- ============================================================
 -- INSERT IGNORE prevents existing IDs from being overwritten.
 -- ============================================================
@@ -170,7 +191,7 @@ VALUES
     'LECTURE_ROOM', 'LR 105', 40, b'1');
 
 -- ============================================================
--- 5. VERIFY DATABASE SETUP
+-- 6. VERIFY DATABASE SETUP
 -- ============================================================
 
 SELECT DATABASE() AS selected_database;

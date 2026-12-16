@@ -226,6 +226,11 @@ document.addEventListener("DOMContentLoaded", function () {
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
 
+        // Log Out buttons inside the dashboards (account card, admin sidebar).
+        document.querySelectorAll("[data-logout]").forEach(function (button) {
+            button.addEventListener("click", handleLogout);
+        });
+
         if (navSignUpButton) {
             navSignUpButton.addEventListener("click", function () {
                 openAuthModal("register");
