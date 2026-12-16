@@ -229,6 +229,24 @@ document.addEventListener("DOMContentLoaded", function () {
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
 
+        // A Log Out button in every signed-in dashboard section, so students
+        // and teachers can log out from the page they are on.
+        ["profile", "facilities", "my-reservations", "my-calendar"].forEach(function (id) {
+            const section = byId(id);
+            if (!section || section.querySelector("[data-logout]")) return;
+            const heading = section.querySelector("h2");
+            if (!heading) return;
+            const row = document.createElement("div");
+            row.className = "section-logout-row";
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-small btn-ghost";
+            button.setAttribute("data-logout", "");
+            button.textContent = "Log Out";
+            row.appendChild(button);
+            heading.insertAdjacentElement("afterend", row);
+        });
+
         // Log Out buttons inside the dashboards (account card, admin sidebar).
         document.querySelectorAll("[data-logout]").forEach(function (button) {
             button.addEventListener("click", handleLogout);
@@ -1234,6 +1252,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!selectedFacility || !selectedDate || !startValue || !endValue ||
             !purpose) {
             showMessage(formMessage, "Please complete all fields.", false);
+            return;
+        }
+
+        if (!Number.isFinite(attendees) || attendees < 1 || attendees > 60) {
+            showMessage(
+                formMessage,
+                "Attendees must be between 1 and 60.",
+                false
+            );
             return;
         }
 

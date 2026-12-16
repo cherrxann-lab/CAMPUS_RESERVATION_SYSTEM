@@ -41,10 +41,6 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>
                 <span>Home</span>
             </a>
-            <a href="#facilities" class="nav-link" data-nav="facilities" id="facilitiesLink">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-3v19"/><path d="M12 8h8v13"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/></svg>
-                <span>Facilities</span>
-            </a>
             <a href="#reservation-guide" class="nav-link" data-nav="reservation-guide">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
                 <span>Reservation Guide</span>
@@ -57,6 +53,7 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                 <span>Contact</span>
             </a>
+            <a href="#facilities" id="facilitiesLink" class="nav-link nav-account-link" hidden>Facilities</a>
             <a href="#my-reservations" id="myReservationsLink" class="nav-link nav-account-link" hidden>My Reservations</a>
             <a href="#my-calendar" id="myCalendarLink" class="nav-link nav-account-link" hidden>My Calendar</a>
             <a href="#profile" id="profileLink" class="nav-link nav-account-link" hidden>Profile</a>
@@ -234,30 +231,6 @@
                     <strong>Office</strong>
                     <span>Student Center, Room 101</span>
                 </div>
-            </div>
-        </section>
-
-        <!-- Facilities Section: rooms are shown to signed-in users only -->
-        <section id="facilities" class="section" hidden>
-            <p class="subtitle">EXPLORE OUR FACILITIES</p>
-            <h2>Campus Facilities</h2>
-            <p class="section-description">
-                Discover the spaces available for your campus activities.
-                <a href="#map" class="inline-link">View Campus Map</a>
-            </p>
-
-            <div class="facility-filters" id="facilityFilters">
-                <input type="text" id="filterType" placeholder="Type (e.g. LABORATORY)">
-                <input type="text" id="filterLocation" placeholder="Location">
-                <select id="filterBuilding"><option value="">All buildings</option></select>
-                <select id="filterRoomNumber"><option value="">All rooms</option></select>
-                <input type="number" id="filterMinCapacity" placeholder="Min capacity" min="1">
-                <label><input type="checkbox" id="filterAvailable"> Available only</label>
-                <button type="button" class="btn btn-small" id="applyFilters">Apply</button>
-            </div>
-
-            <div class="facility-container" id="facilityContainer">
-                <p>Loading campus facilities...</p>
             </div>
         </section>
 
@@ -462,6 +435,30 @@
             </form>
         </section>
 
+        <!-- Facilities Section: rooms for signed-in students and faculty -->
+        <section id="facilities" class="section" hidden>
+            <p class="subtitle">AVAILABLE ROOMS</p>
+            <h2>Campus Facilities</h2>
+            <p class="section-description">
+                Discover the spaces available for your campus activities.
+                <a href="#map" class="inline-link">View Campus Map</a>
+            </p>
+
+            <div class="facility-filters" id="facilityFilters">
+                <input type="text" id="filterType" placeholder="Type (e.g. LABORATORY)">
+                <input type="text" id="filterLocation" placeholder="Location">
+                <select id="filterBuilding"><option value="">All buildings</option></select>
+                <select id="filterRoomNumber"><option value="">All rooms</option></select>
+                <input type="number" id="filterMinCapacity" placeholder="Min capacity" min="1">
+                <label><input type="checkbox" id="filterAvailable"> Available only</label>
+                <button type="button" class="btn btn-small" id="applyFilters">Apply</button>
+            </div>
+
+            <div class="facility-container" id="facilityContainer">
+                <p>Loading campus facilities...</p>
+            </div>
+        </section>
+
         <!-- Reservation Section -->
         <section id="reservation" class="section reservation-section">
             <p class="subtitle">BOOK YOUR CAMPUS SPACE</p>
@@ -517,7 +514,8 @@
 
                 <div class="form-group">
                     <label for="attendees">Number of Attendees</label>
-                    <input type="number" id="attendees" name="attendees" min="1" value="1" required>
+                    <input type="number" id="attendees" name="attendees" min="1" max="60" value="1" required>
+                    <small class="muted">Maximum of 60 attendees.</small>
                 </div>
 
                 <div class="form-group">

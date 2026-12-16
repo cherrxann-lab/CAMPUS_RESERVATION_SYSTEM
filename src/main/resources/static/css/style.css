@@ -2871,6 +2871,36 @@ body.admin-mode .notif-fab {
     margin-top: 10px;
 }
 
+/* Log Out button at the top of each signed-in dashboard section. */
+.section-logout-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 10px;
+}
+
+.section-logout-row .btn {
+    border: 1px solid #d5503c;
+    color: #b42318;
+    background: #fff;
+}
+
+.section-logout-row .btn:hover {
+    background: #b42318;
+    border-color: #b42318;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .section-logout-row .btn {
+    background: transparent;
+    border-color: #f08a7c;
+    color: #ffb4a8;
+}
+
+html[data-theme="dark"] .section-logout-row .btn:hover {
+    background: #b42318;
+    color: #ffffff;
+}
+
 .admin-sidebar-footer {
     display: flex;
     flex-wrap: wrap;
@@ -4264,5 +4294,41 @@ html[data-theme="dark"] .detail-description {
 
     .admin-dashboard-grid {
         gap: 12px;
+    }
+}
+
+/* --- Laptop widths: keep the whole top bar inside the screen --- */
+@media (min-width: 901px) and (max-width: 1440px) {
+    .navbar {
+        gap: 14px;
+        padding: 14px clamp(16px, 2.5vw, 40px);
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .navbar nav {
+        gap: 14px;
+        min-width: 0;
+        justify-content: center;
+    }
+
+    .navbar nav a {
+        font-size: 0.84rem;
+        gap: 5px;
+    }
+
+    .navbar nav a svg {
+        display: none;
+    }
+
+    .nav-auth {
+        gap: 8px;
+    }
+
+    .nav-theme .theme-label {
+        display: none;
+    }
+
+    .nav-profile-meta {
+        display: none;
     }
 }

@@ -30,6 +30,7 @@ public class ReservationService {
     private static final int MAX_ADVANCE_DAYS = 30;
     private static final int MAX_RESERVATION_HOURS = 4;
     private static final int MAX_REASON_LENGTH = 1000;
+    private static final int MAX_ATTENDEES = 60;
 
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
@@ -195,6 +196,11 @@ public class ReservationService {
                         facilityId, startTime, endTime).isEmpty()) {
             throw new IllegalArgumentException(
                     "This facility is under maintenance during that time.");
+        }
+
+        if (attendees != null && attendees > MAX_ATTENDEES) {
+            throw new IllegalArgumentException(
+                    "Attendees cannot be more than " + MAX_ATTENDEES + ".");
         }
 
         if (attendees != null && facility.getCapacity() != null
@@ -410,6 +416,11 @@ public class ReservationService {
                 && !maintenanceRepository.findConflicts(fid, startTime, endTime).isEmpty()) {
             throw new IllegalArgumentException(
                     "This facility is under maintenance during that time.");
+        }
+
+        if (attendees != null && attendees > MAX_ATTENDEES) {
+            throw new IllegalArgumentException(
+                    "Attendees cannot be more than " + MAX_ATTENDEES + ".");
         }
 
         reservation.setFacility(facility);

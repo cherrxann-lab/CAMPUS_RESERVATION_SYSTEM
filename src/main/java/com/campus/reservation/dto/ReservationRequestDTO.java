@@ -4,6 +4,8 @@ package com.campus.reservation.dto;
 import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -25,6 +27,8 @@ public class ReservationRequestDTO {
     @Size(max = 1000, message = "Purpose must be 1000 characters or fewer")
     private String purpose;
 
+    @Min(value = 1, message = "At least 1 attendee is required")
+    @Max(value = 60, message = "Attendees cannot be more than 60")
     private Integer attendees = 1;
 
     public Long getFacilityId() {
