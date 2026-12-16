@@ -6,12 +6,12 @@ services:
     dockerContext: .
     envVars:
       - key: DB_URL
-        value: "jdbc:postgresql://aws-1-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require"
+        value: "jdbc:postgresql://aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require"
       - key: DB_USER
-        value: "postgres.mdvprgluinzuxklbkwcq"
+        value: "postgres.npxbvroeczduclahafli"
       - key: SPRING_DATASOURCE_USERNAME
-        value: "postgres.mdvprgluinzuxklbkwcq"
+        value: "postgres.npxbvroeczduclahafli"
       - key: DB_PASSWORD
         sync: false
       - key: DB_SCHEMA
-        value: "public"
+        value: "campus_reservation"
