@@ -229,25 +229,9 @@ document.addEventListener("DOMContentLoaded", function () {
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
 
-        // A Log Out button in every signed-in dashboard section, so students
-        // and teachers can log out from the page they are on.
-        ["profile", "facilities", "my-reservations", "my-calendar"].forEach(function (id) {
-            const section = byId(id);
-            if (!section || section.querySelector("[data-logout]")) return;
-            const heading = section.querySelector("h2");
-            if (!heading) return;
-            const row = document.createElement("div");
-            row.className = "section-logout-row";
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "btn btn-small btn-ghost";
-            button.setAttribute("data-logout", "");
-            button.textContent = "Log Out";
-            row.appendChild(button);
-            heading.insertAdjacentElement("afterend", row);
-        });
-
         // Log Out buttons inside the dashboards (account card, admin sidebar).
+        // The header already has its own Log Out button, so the page sections
+        // do not get a second one.
         document.querySelectorAll("[data-logout]").forEach(function (button) {
             button.addEventListener("click", handleLogout);
         });
@@ -475,7 +459,8 @@ document.addEventListener("DOMContentLoaded", function () {
             method: method,
             credentials: "same-origin",
             headers: headers,
-            body: settings.body
+            body: settings.body,
+            signal: settings.signal
         });
 
         const payload = await readJson(response);
@@ -842,17 +827,52 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleLogout() {
-        setBusy(navLogoutButton, true, "Logging out...", "Log Out");
+        if (state.loggingOut) {
+            return;
+        }
+        state.loggingOut = true;
+
+        const buttons = Array.prototype.slice.call(
+            document.querySelectorAll("[data-logout], #navLogoutButton")
+        );
+        buttons.forEach(function (button) {
+            setBusy(button, true, "Logging out...", "Log Out");
+        });
+
+        // Never wait more than a few seconds for the server, so the button
+        // cannot stay on "Logging out..." when the request hangs.
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = window.setTimeout(function () {
+            if (controller) controller.abort();
+        }, 4000);
+
         try {
-            await apiJson("/api/auth/logout", { method: "POST" });
+            await apiJson("/api/auth/logout", {
+                method: "POST",
+                signal: controller ? controller.signal : undefined
+            });
         } catch (error) {
             // Even if the request failed the local state is cleared below.
             console.error("Logout error:", error);
+        } finally {
+            window.clearTimeout(timer);
+            buttons.forEach(function (button) {
+                setBusy(button, false, "Logging out...", "Log Out");
+            });
         }
 
         state.user = null;
-        await ensureCsrfToken();
+        state.loggingOut = false;
+        try {
+            await ensureCsrfToken();
+        } catch (error) {
+            console.error("CSRF token error after logout:", error);
+        }
         renderSession();
+        if (window.location.hash && window.location.hash !== "#home") {
+            window.location.hash = "#home";
+        }
+        window.scrollTo(0, 0);
         openAuthModal("login");
         showMessage(loginMessage, "You have been logged out.", true);
     }

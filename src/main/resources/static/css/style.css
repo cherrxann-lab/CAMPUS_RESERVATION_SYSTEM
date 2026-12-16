@@ -233,7 +233,13 @@ body {
     font-size: 0.94rem;
 }
 
+.facility-card .btn {
+    display: inline-flex;
+    margin: 0 0 12px;
+}
+
 .facility-card a {
+    display: inline-block;
     color: var(--primary-light);
     font-weight: 700;
     text-decoration: none;
@@ -2872,35 +2878,6 @@ body.admin-mode .notif-fab {
 }
 
 /* Log Out button at the top of each signed-in dashboard section. */
-.section-logout-row {
-    display: flex;
-    justify-content: flex-end;
-    margin: 0 0 10px;
-}
-
-.section-logout-row .btn {
-    border: 1px solid #d5503c;
-    color: #b42318;
-    background: #fff;
-}
-
-.section-logout-row .btn:hover {
-    background: #b42318;
-    border-color: #b42318;
-    color: #ffffff;
-}
-
-html[data-theme="dark"] .section-logout-row .btn {
-    background: transparent;
-    border-color: #f08a7c;
-    color: #ffb4a8;
-}
-
-html[data-theme="dark"] .section-logout-row .btn:hover {
-    background: #b42318;
-    color: #ffffff;
-}
-
 .admin-sidebar-footer {
     display: flex;
     flex-wrap: wrap;
@@ -4322,6 +4299,101 @@ body.user-mode #facilities {
 /* The map is not part of the dashboard, so hide its link in the room list. */
 body.user-mode #facilities .inline-link {
     display: none;
+}
+
+/* --- Facility filters: wrap on small screens, never run off the page --- */
+.facility-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto 8px;
+}
+
+.facility-filters input,
+.facility-filters select {
+    flex: 1 1 150px;
+    min-width: 0;
+    max-width: 240px;
+}
+
+.facility-filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.facility-filters .btn {
+    flex: 0 0 auto;
+}
+
+/* --- Dashboard: keep cards and panels inside the screen --- */
+.facility-container,
+.admin-dashboard-grid,
+.section > form,
+.section > .reservation-table,
+.section > .my-reservations-list {
+    max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+    .facility-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .facility-filters input,
+    .facility-filters select {
+        flex: 1 1 42%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 800px) {
+    .facility-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .facility-filters input,
+    .facility-filters select {
+        flex: 1 1 100%;
+    }
+}
+
+/* --- Small screens: full dashboard width, comfortable padding --- */
+@media (max-width: 900px) {
+    body.user-mode main {
+        padding-top: 74px;
+    }
+
+    body.user-mode #facilities {
+        padding-top: 32px;
+    }
+
+    body.user-mode .section {
+        padding-left: 6%;
+        padding-right: 6%;
+    }
+}
+
+@media (max-width: 600px) {
+    body.user-mode main {
+        padding-top: 118px;
+    }
+
+    body.user-mode .section {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
 }
 
 /* --- Laptop widths: keep the whole top bar inside the screen --- */
