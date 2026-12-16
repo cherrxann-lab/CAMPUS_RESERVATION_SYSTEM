@@ -17,12 +17,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfilePhotoService profilePhotoService;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            ProfilePhotoService profilePhotoService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.profilePhotoService = profilePhotoService;
     }
 
     public User findUserById(Long id) {
@@ -155,6 +158,8 @@ public class UserService {
     @org.springframework.transaction.annotation.Transactional
     public void deleteUser(Long id) {
         User user = findUserById(id);
+        // The photo lives in its own table, so remove it with the user.
+        profilePhotoService.deletePhoto(id);
         userRepository.delete(user);
     }
 

@@ -4301,6 +4301,18 @@ body.user-mode #facilities .inline-link {
     display: none;
 }
 
+/* The header button is the only Log Out. This hides an extra section button
+   if an older cached script still adds one. */
+body.user-mode .section-logout-row {
+    display: none !important;
+}
+
+/* Keep the Log Out button the same size while it says "Logging out...". */
+#navLogoutButton {
+    min-width: 96px;
+    white-space: nowrap;
+}
+
 /* --- Facility filters: wrap on small screens, never run off the page --- */
 .facility-filters {
     display: flex;
