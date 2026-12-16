@@ -36,3 +36,6 @@ build/
 .vscode/
 
 .probe_exp/
+
+### Local H2 database files ###
+data/
