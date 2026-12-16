@@ -2638,10 +2638,9 @@ body.admin-mode .notif-fab {
 
 /* --- Admin sidebar --- */
 .admin-sidebar {
-    position: sticky;
-    top: 68px;
+    position: static;
     align-self: start;
-    height: calc(100vh - 68px);
+    height: auto;
     width: 264px;
     z-index: 200;
     display: flex;
