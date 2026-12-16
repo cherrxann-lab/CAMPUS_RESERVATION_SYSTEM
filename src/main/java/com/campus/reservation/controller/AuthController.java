@@ -11,6 +11,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -25,6 +26,7 @@ import com.campus.reservation.dto.UserResponseDTO;
 import com.campus.reservation.model.User;
 import com.campus.reservation.security.UserPrincipal;
 import com.campus.reservation.service.AuthService;
+import com.campus.reservation.service.ProfilePhotoService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,14 +37,17 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+    private final ProfilePhotoService profilePhotoService;
     private final SecurityContextRepository securityContextRepository;
     private final TokenBasedRememberMeServices rememberMeServices;
 
     public AuthController(
             AuthService authService,
+            ProfilePhotoService profilePhotoService,
             SecurityContextRepository securityContextRepository,
             TokenBasedRememberMeServices rememberMeServices) {
         this.authService = authService;
+        this.profilePhotoService = profilePhotoService;
         this.securityContextRepository = securityContextRepository;
         this.rememberMeServices = rememberMeServices;
     }
@@ -138,6 +143,43 @@ public class AuthController {
                 request.getNewPassword());
 
         return UserResponseDTO.fromEntity(user);
+    }
+
+    @GetMapping("/profile/photo")
+    public Map<String, String> getProfilePhoto(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        String data = profilePhotoService.getPhotoData(principal.getId());
+        if (data == null) {
+            return Map.of("photoData", "");
+        }
+        return Map.of("photoData", data);
+    }
+
+    @PutMapping("/profile/photo")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void setProfilePhoto(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody Map<String, String> body) {
+        String photoData = body == null ? null : body.get("photoData");
+        if (photoData == null || photoData.isBlank()) {
+            profilePhotoService.deletePhoto(principal.getId());
+            return;
+        }
+        String contentType = "";
+        int comma = photoData.indexOf(',');
+        if (photoData.startsWith("data:") && comma > 0) {
+            String meta = photoData.substring(5, comma);
+            int semi = meta.indexOf(';');
+            contentType = semi > 0 ? meta.substring(0, semi) : meta;
+        }
+        profilePhotoService.savePhoto(principal.getId(), photoData, contentType);
+    }
+
+    @DeleteMapping("/profile/photo")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProfilePhoto(
+            @AuthenticationPrincipal UserPrincipal principal) {
+        profilePhotoService.deletePhoto(principal.getId());
     }
 
     public static class ProfileUpdateRequest {

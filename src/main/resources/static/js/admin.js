@@ -238,6 +238,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const nw = byId("adminProfileNewPassword");
         if (cur) cur.value = "";
         if (nw) nw.value = "";
+        loadAdminProfilePhoto();
     }
 
     async function handleAdminProfileSubmit(event) {
@@ -265,6 +266,71 @@ document.addEventListener("DOMContentLoaded", function () {
             if (msg) { msg.textContent = (err && err.message) ? err.message : "Could not save profile."; msg.className = "form-message error"; }
         } finally {
             if (btn) btn.disabled = false;
+        }
+    }
+
+    async function loadAdminProfilePhoto() {
+        try {
+            const res = await apiJson("/api/auth/profile/photo");
+            const data = res && res.photoData ? res.photoData : "";
+            const preview = byId("adminProfilePhotoPreview");
+            const placeholder = byId("adminProfilePhotoPlaceholder");
+            if (data) {
+                if (preview) { preview.src = data; preview.hidden = false; }
+                if (placeholder) placeholder.hidden = true;
+            } else {
+                if (preview) { preview.src = ""; preview.hidden = true; }
+                if (placeholder) placeholder.hidden = false;
+            }
+        } catch (e) {
+            const preview = byId("adminProfilePhotoPreview");
+            const placeholder = byId("adminProfilePhotoPlaceholder");
+            if (preview) { preview.src = ""; preview.hidden = true; }
+            if (placeholder) placeholder.hidden = false;
+        }
+    }
+
+    function handleAdminProfilePhotoFile() {
+        const input = byId("adminProfilePhotoInput");
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        const msg = byId("adminProfilePhotoMessage");
+        if (file.size > 2 * 1024 * 1024) {
+            if (msg) { msg.textContent = "Photo must be 2 MB or smaller."; msg.className = "form-message error"; }
+            input.value = "";
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function () {
+            const dataUrl = reader.result;
+            const preview = byId("adminProfilePhotoPreview");
+            const placeholder = byId("adminProfilePhotoPlaceholder");
+            if (preview) { preview.src = dataUrl; preview.hidden = false; }
+            if (placeholder) placeholder.hidden = true;
+            try {
+                await apiJson("/api/auth/profile/photo", {
+                    method: "PUT",
+                    body: JSON.stringify({ photoData: dataUrl })
+                });
+                if (msg) { msg.textContent = "Photo updated."; msg.className = "form-message success"; }
+            } catch (err) {
+                if (msg) { msg.textContent = (err && err.message) ? err.message : "Could not update photo."; msg.className = "form-message error"; }
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function removeAdminProfilePhoto() {
+        const msg = byId("adminProfilePhotoMessage");
+        try {
+            await apiJson("/api/auth/profile/photo", { method: "DELETE" });
+            const preview = byId("adminProfilePhotoPreview");
+            const placeholder = byId("adminProfilePhotoPlaceholder");
+            if (preview) { preview.src = ""; preview.hidden = true; }
+            if (placeholder) placeholder.hidden = false;
+            if (msg) { msg.textContent = "Photo removed."; msg.className = "form-message success"; }
+        } catch (err) {
+            if (msg) { msg.textContent = (err && err.message) ? err.message : "Could not remove photo."; msg.className = "form-message error"; }
         }
     }
 
@@ -1732,6 +1798,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const adminProfileForm = byId("adminProfileForm");
     if (adminProfileForm) {
         adminProfileForm.addEventListener("submit", handleAdminProfileSubmit);
+    }
+    const adminProfilePhotoChoose = byId("adminProfilePhotoChoose");
+    const adminProfilePhotoInput = byId("adminProfilePhotoInput");
+    if (adminProfilePhotoChoose && adminProfilePhotoInput) {
+        adminProfilePhotoChoose.addEventListener("click", function () { adminProfilePhotoInput.click(); });
+        adminProfilePhotoInput.addEventListener("change", function () {
+            handleAdminProfilePhotoFile();
+        });
+    }
+    const adminProfilePhotoRemove = byId("adminProfilePhotoRemove");
+    if (adminProfilePhotoRemove) {
+        adminProfilePhotoRemove.addEventListener("click", removeAdminProfilePhoto);
     }
     document.querySelectorAll(".admin-nav-profile").forEach(function (btn) {
         btn.addEventListener("click", function () { switchAdminTab("profile"); });

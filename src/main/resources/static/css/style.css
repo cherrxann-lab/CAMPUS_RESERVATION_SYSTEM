@@ -4062,3 +4062,39 @@ html[data-theme="dark"] .detail-description {
     }
 }
 
+
+/* --- Profile photo --- */
+.profile-photo-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+.profile-photo-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border);
+}
+.profile-photo-placeholder {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    background: var(--surface-alt);
+    border: 2px solid var(--border);
+}
+.profile-photo-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

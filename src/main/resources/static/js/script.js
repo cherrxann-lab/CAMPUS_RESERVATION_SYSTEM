@@ -80,6 +80,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const profileNewPassword = byId("profileNewPassword");
     const profileButton = byId("profileButton");
     const profileMessage = byId("profileMessage");
+    const profilePhotoPreview = byId("profilePhotoPreview");
+    const profilePhotoPlaceholder = byId("profilePhotoPlaceholder");
+    const profilePhotoInput = byId("profilePhotoInput");
+    const profilePhotoChoose = byId("profilePhotoChoose");
+    const profilePhotoRemove = byId("profilePhotoRemove");
+    const profilePhotoMessage = byId("profilePhotoMessage");
     const myReservationsLink = byId("myReservationsLink");
     const myReservationsList = byId("myReservationsList");
     const myReservationsMessage = byId("myReservationsMessage");
@@ -310,6 +316,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
             });
         }
+
+        // Generic password show/hide toggles for all other password fields
+        [
+            ["toggleRegisterPassword", "registerPassword"],
+            ["toggleProfileCurrentPassword", "profileCurrentPassword"],
+            ["toggleProfileNewPassword", "profileNewPassword"],
+            ["toggleAdminProfileCurrentPassword", "adminProfileCurrentPassword"],
+            ["toggleAdminProfileNewPassword", "adminProfileNewPassword"],
+            ["toggleUserPassword", "userPassword"],
+            ["toggleUserConfirmPassword", "userConfirmPassword"]
+        ].forEach(function (pair) {
+            const btn = byId(pair[0]);
+            const input = byId(pair[1]);
+            if (!btn || !input) return;
+            btn.addEventListener("click", function () {
+                const isPassword = input.type === "password";
+                input.type = isPassword ? "text" : "password";
+                btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+            });
+        });
         filterBuilding.addEventListener("change", function () {
             populateRoomDropdown(filterBuilding.value);
         });
@@ -364,6 +390,17 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         if (profileForm) {
             profileForm.addEventListener("submit", handleUpdateProfile);
+        }
+        if (profilePhotoChoose && profilePhotoInput) {
+            profilePhotoChoose.addEventListener("click", function () { profilePhotoInput.click(); });
+            profilePhotoInput.addEventListener("change", function () {
+                handleProfilePhotoFile(profilePhotoInput, profilePhotoPreview, profilePhotoPlaceholder, profilePhotoMessage);
+            });
+        }
+        if (profilePhotoRemove) {
+            profilePhotoRemove.addEventListener("click", function () {
+                removeProfilePhoto(profilePhotoPreview, profilePhotoPlaceholder, profilePhotoMessage);
+            });
         }
         applyTheme(getSavedTheme());
     }
@@ -532,7 +569,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (profileEmail) profileEmail.value = user.email;
             if (profileCurrentPassword) profileCurrentPassword.value = "";
             if (profileNewPassword) profileNewPassword.value = "";
+            loadProfilePhoto();
         } else {
+            resetProfilePhotoPreview();
             accountTitle.textContent = "Log in to reserve a space";
             accountDescription.textContent =
                 "Reservations are tied to your account, so sign in first.";
@@ -804,6 +843,71 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (error) {
             showMessage(profileMessage, error.message, false);
             setBusy(profileButton, false, "Saving...", "Save Profile");
+        }
+    }
+
+    async function loadProfilePhoto() {
+        try {
+            const res = await apiJson("/api/auth/profile/photo");
+            const data = res && res.photoData ? res.photoData : "";
+            if (data) {
+                showProfilePhoto(data, profilePhotoPreview, profilePhotoPlaceholder);
+            } else {
+                resetProfilePhotoPreview(profilePhotoPreview, profilePhotoPlaceholder);
+            }
+        } catch (e) {
+            resetProfilePhotoPreview(profilePhotoPreview, profilePhotoPlaceholder);
+        }
+    }
+
+    function showProfilePhoto(dataUrl, preview, placeholder) {
+        if (!preview) return;
+        preview.src = dataUrl;
+        preview.hidden = false;
+        if (placeholder) placeholder.hidden = true;
+    }
+
+    function resetProfilePhotoPreview(preview, placeholder) {
+        const pv = preview || profilePhotoPreview;
+        const ph = placeholder || profilePhotoPlaceholder;
+        if (pv) { pv.src = ""; pv.hidden = true; }
+        if (ph) { ph.hidden = false; }
+    }
+
+    async function handleProfilePhotoFile(input, preview, placeholder, messageEl) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            if (messageEl) showMessage(messageEl, "Photo must be 2 MB or smaller.", false);
+            input.value = "";
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = async function () {
+            const dataUrl = reader.result;
+            showProfilePhoto(dataUrl, preview, placeholder);
+            try {
+                await apiJson("/api/auth/profile/photo", {
+                    method: "PUT",
+                    body: JSON.stringify({ photoData: dataUrl })
+                });
+                if (messageEl) showMessage(messageEl, "Photo updated.", true);
+            } catch (error) {
+                if (messageEl) showMessage(messageEl, error.message, false);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function removeProfilePhoto(preview, placeholder, messageEl) {
+        try {
+            await apiJson("/api/auth/profile/photo", {
+                method: "DELETE"
+            });
+            resetProfilePhotoPreview(preview, placeholder);
+            if (messageEl) showMessage(messageEl, "Photo removed.", true);
+        } catch (error) {
+            if (messageEl) showMessage(messageEl, error.message, false);
         }
     }
 
