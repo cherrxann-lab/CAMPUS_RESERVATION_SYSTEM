@@ -649,6 +649,14 @@ document.addEventListener("DOMContentLoaded", function () {
         adminLink.hidden = !isAdmin;
 
         document.body.classList.toggle("admin-mode", isAdmin);
+        // Students, faculty and staff get their own dashboard view. The public
+        // landing page (hero, overview, about, guide, contact, map) is hidden.
+        const dashboardUser = Boolean(user && !isAdmin);
+        document.body.classList.toggle("user-mode", dashboardUser);
+        const logoLink = document.querySelector(".navbar .logo");
+        if (logoLink) {
+            logoLink.setAttribute("href", dashboardUser ? "#facilities" : "#home");
+        }
 
         if (user && user.role !== "ADMIN") {
             loadMyReservations();

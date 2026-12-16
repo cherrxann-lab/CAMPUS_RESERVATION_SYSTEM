@@ -4297,6 +4297,33 @@ html[data-theme="dark"] .detail-description {
     }
 }
 
+/* --- Student, faculty and staff dashboard: hide the public landing page --- */
+body.user-mode #home,
+body.user-mode #overview,
+body.user-mode #about,
+body.user-mode #reservation-guide,
+body.user-mode #contact,
+body.user-mode #map {
+    display: none;
+}
+
+body.user-mode nav a[data-nav] {
+    display: none;
+}
+
+body.user-mode main {
+    padding-top: 78px;
+}
+
+body.user-mode #facilities {
+    padding-top: 48px;
+}
+
+/* The map is not part of the dashboard, so hide its link in the room list. */
+body.user-mode #facilities .inline-link {
+    display: none;
+}
+
 /* --- Laptop widths: keep the whole top bar inside the screen --- */
 @media (min-width: 901px) and (max-width: 1440px) {
     .navbar {
