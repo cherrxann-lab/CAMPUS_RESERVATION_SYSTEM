@@ -634,6 +634,28 @@
             <div class="admin-panel" id="adminPanelDashboard">
                 <div class="admin-stats" id="adminStats"></div>
 
+                <div class="admin-charts">
+                    <div class="chart-card">
+                        <div class="chart-card-head">
+                            <div>
+                                <h3>Weekly Reservation Trends</h3>
+                                <p class="muted">Reservations over the last 7 days</p>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="trendsChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-head">
+                            <div>
+                                <h3>Facility Utilization</h3>
+                                <p class="muted">Rooms grouped by category</p>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="utilizationChart"></canvas></div>
+                        <p class="muted" id="utilizationRate"></p>
+                    </div>
+                </div>
+
                 <div class="admin-dashboard-grid">
                     <div class="admin-card">
                         <h3 class="admin-subheading">Recent Reservation Requests</h3>
