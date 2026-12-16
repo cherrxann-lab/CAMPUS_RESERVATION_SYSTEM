@@ -780,7 +780,7 @@ body.admin-mode nav a:not(#adminLink) {
 }
 
 body.admin-mode .admin-section {
-    display: grid;
+    display: block;
 }
 
 .admin-table th,
