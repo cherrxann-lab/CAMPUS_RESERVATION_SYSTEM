@@ -94,11 +94,9 @@ public class AuthController {
 
         securityContextRepository.saveContext(context, httpRequest, httpResponse);
 
-        if (Boolean.TRUE.equals(request.getRememberMe())) {
-            rememberMeServices.loginSuccess(httpRequest, httpResponse, authentication);
-        } else {
-            rememberMeServices.loginFail(httpRequest, httpResponse);
-        }
+        // Always issue the persistent remember-me cookie so the user stays
+        // signed in after a server restart or a long idle period.
+        rememberMeServices.loginSuccess(httpRequest, httpResponse, authentication);
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         return UserResponseDTO.of(

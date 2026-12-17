@@ -2547,6 +2547,23 @@ body.admin-mode .nav-user-box {
     gap: 8px;
 }
 
+.nav-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.nav-profile-link:hover .nav-profile-avatar,
+.nav-profile-link:focus-visible .nav-profile-avatar {
+    box-shadow: 0 0 0 2px rgba(87, 230, 161, 0.5);
+}
+
 .nav-profile-avatar {
     display: inline-flex;
     align-items: center;

@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const accountCloseButton = byId("accountCloseButton");
     const navUserBox = byId("navUserBox");
     const navUserName = byId("navUserName");
+    const navProfileButton = byId("navProfileButton");
     const navLogoutButton = byId("navLogoutButton");
     const themeToggle = byId("themeToggle");
 
@@ -225,6 +226,13 @@ document.addEventListener("DOMContentLoaded", function () {
         loginForm.addEventListener("submit", handleLogin);
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
+
+        if (navProfileButton) {
+            navProfileButton.addEventListener("click", function () {
+                const isAdminUser = state.user && state.user.role === "ADMIN";
+                window.location.hash = isAdminUser ? "#admin-profile" : "#profile";
+            });
+        }
 
         if (navSignUpButton) {
             navSignUpButton.addEventListener("click", function () {
@@ -455,7 +463,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const payload = await readJson(response);
 
         if (response.status === 401 && !settings.authenticationRequest && state.user) {
-            handleSessionExpired();
+            await handleSessionExpired();
             throw new ApiError("Your session has ended. Please log in again.", 401);
         }
 
@@ -515,8 +523,23 @@ document.addEventListener("DOMContentLoaded", function () {
         renderSession();
     }
 
-    // A 401 on any normal request means the session ended server-side.
-    function handleSessionExpired() {
+    // A 401 can happen when the server session ends (for example after a
+    // restart). Try to restore the session with the remember-me cookie before
+    // logging the user out.
+    async function handleSessionExpired() {
+        try {
+            const user = await apiJson("/api/auth/me", {
+                authenticationRequest: true
+            });
+            if (user) {
+                state.user = user;
+                renderSession();
+                return;
+            }
+        } catch (error) {
+            // The session could not be restored; fall through to log out.
+        }
+
         state.user = null;
         renderSession();
         showMessage(
