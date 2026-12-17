@@ -1815,6 +1815,16 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.addEventListener("click", function () { switchAdminTab("profile"); });
     });
 
+    // The user box in the top right corner opens the profile.
+    const navProfileLink = byId("navProfileLink");
+    if (navProfileLink) {
+        navProfileLink.addEventListener("click", function (event) {
+            if (!document.body.classList.contains("admin-mode")) return;
+            event.preventDefault();
+            switchAdminTab("profile");
+        });
+    }
+
     const collapseBtn = byId("adminSidebarCollapse");
     if (collapseBtn) {
         collapseBtn.addEventListener("click", function () {

@@ -8,7 +8,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +23,7 @@ import com.campus.reservation.dto.LoginRequest;
 import com.campus.reservation.dto.RegisterRequest;
 import com.campus.reservation.dto.UserResponseDTO;
 import com.campus.reservation.model.User;
+import com.campus.reservation.security.JsonRememberMeServices;
 import com.campus.reservation.security.UserPrincipal;
 import com.campus.reservation.service.AuthService;
 import com.campus.reservation.service.ProfilePhotoService;
@@ -39,13 +39,13 @@ public class AuthController {
     private final AuthService authService;
     private final ProfilePhotoService profilePhotoService;
     private final SecurityContextRepository securityContextRepository;
-    private final TokenBasedRememberMeServices rememberMeServices;
+    private final JsonRememberMeServices rememberMeServices;
 
     public AuthController(
             AuthService authService,
             ProfilePhotoService profilePhotoService,
             SecurityContextRepository securityContextRepository,
-            TokenBasedRememberMeServices rememberMeServices) {
+            JsonRememberMeServices rememberMeServices) {
         this.authService = authService;
         this.profilePhotoService = profilePhotoService;
         this.securityContextRepository = securityContextRepository;
@@ -96,7 +96,7 @@ public class AuthController {
 
         // Always issue the persistent remember-me cookie so the user stays
         // signed in after a server restart or a long idle period.
-        rememberMeServices.loginSuccess(httpRequest, httpResponse, authentication);
+        rememberMeServices.remember(httpRequest, httpResponse, authentication);
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         return UserResponseDTO.of(

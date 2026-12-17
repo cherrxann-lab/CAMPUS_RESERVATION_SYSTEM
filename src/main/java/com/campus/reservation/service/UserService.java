@@ -10,6 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.campus.reservation.exception.ConflictException;
 import com.campus.reservation.exception.ResourceNotFoundException;
 import com.campus.reservation.model.User;
+import com.campus.reservation.repository.AuditLogRepository;
+import com.campus.reservation.repository.MaintenanceRepository;
+import com.campus.reservation.repository.NotificationRepository;
+import com.campus.reservation.repository.ReservationRepository;
 import com.campus.reservation.repository.UserRepository;
 
 @Service
@@ -17,12 +21,27 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfilePhotoService profilePhotoService;
+    private final ReservationRepository reservationRepository;
+    private final NotificationRepository notificationRepository;
+    private final MaintenanceRepository maintenanceRepository;
+    private final AuditLogRepository auditLogRepository;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            ProfilePhotoService profilePhotoService,
+            ReservationRepository reservationRepository,
+            NotificationRepository notificationRepository,
+            MaintenanceRepository maintenanceRepository,
+            AuditLogRepository auditLogRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.profilePhotoService = profilePhotoService;
+        this.reservationRepository = reservationRepository;
+        this.notificationRepository = notificationRepository;
+        this.maintenanceRepository = maintenanceRepository;
+        this.auditLogRepository = auditLogRepository;
     }
 
     public User findUserById(Long id) {
@@ -155,6 +174,23 @@ public class UserService {
     @org.springframework.transaction.annotation.Transactional
     public void deleteUser(Long id) {
         User user = findUserById(id);
+
+        // Rows that point at the user must go first, or the database refuses
+        // the delete and the user stays in the table.
+        reservationRepository.deleteAll(reservationRepository.findByUserId(id));
+        notificationRepository.deleteAll(notificationRepository.findByUser(user));
+        profilePhotoService.deletePhoto(id);
+
+        // These rows can stay, but without the user link.
+        maintenanceRepository.findByAssignedTo(user).forEach(maintenance -> {
+            maintenance.setAssignedTo(null);
+            maintenanceRepository.save(maintenance);
+        });
+        auditLogRepository.findByAdmin(user).forEach(log -> {
+            log.setAdmin(null);
+            auditLogRepository.save(log);
+        });
+
         userRepository.delete(user);
     }
 

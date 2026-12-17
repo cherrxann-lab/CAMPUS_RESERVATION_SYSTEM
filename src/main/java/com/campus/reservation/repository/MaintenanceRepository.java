@@ -14,6 +14,8 @@ public interface MaintenanceRepository extends JpaRepository<Maintenance, Long> 
 
     List<Maintenance> findByFacilityId(Long facilityId);
 
+    List<Maintenance> findByAssignedTo(com.campus.reservation.model.User user);
+
     @Query("""
         SELECT m FROM Maintenance m
         WHERE m.facility.id = :facilityId

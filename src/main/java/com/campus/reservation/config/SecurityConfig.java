@@ -24,6 +24,8 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
+import com.campus.reservation.security.JsonRememberMeServices;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -50,14 +52,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    public TokenBasedRememberMeServices rememberMeServices(
+    public JsonRememberMeServices rememberMeServices(
             UserDetailsService userDetailsService,
             @Value("${app.remember-me.key}") String rememberMeKey) {
 
-        TokenBasedRememberMeServices services = new TokenBasedRememberMeServices(
+        JsonRememberMeServices services = new JsonRememberMeServices(
                 rememberMeKey,
-                userDetailsService,
-                TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256);
+                userDetailsService);
         services.setParameter("remember-me");
         services.setAlwaysRemember(true);
         services.setTokenValiditySeconds(30 * 24 * 60 * 60);

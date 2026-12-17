@@ -22,7 +22,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const accountCloseButton = byId("accountCloseButton");
     const navUserBox = byId("navUserBox");
     const navUserName = byId("navUserName");
-    const navProfileButton = byId("navProfileButton");
     const navLogoutButton = byId("navLogoutButton");
     const themeToggle = byId("themeToggle");
 
@@ -63,6 +62,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const facilitySelect = byId("facility");
     const bookingNote = byId("bookingNote");
     const submitButton = reservationForm.querySelector("button[type='submit']");
+
+    const facilitiesSection = byId("facilities");
+    const facilitiesLink = byId("facilitiesLink");
 
     const myReservationsSection = byId("my-reservations");
     const myCalendarSection = byId("my-calendar");
@@ -227,12 +229,12 @@ document.addEventListener("DOMContentLoaded", function () {
         registerForm.addEventListener("submit", handleRegister);
         navLogoutButton.addEventListener("click", handleLogout);
 
-        if (navProfileButton) {
-            navProfileButton.addEventListener("click", function () {
-                const isAdminUser = state.user && state.user.role === "ADMIN";
-                window.location.hash = isAdminUser ? "#admin-profile" : "#profile";
-            });
-        }
+        // Log Out buttons inside the dashboards (account card, admin sidebar).
+        // The header already has its own Log Out button, so the page sections
+        // do not get a second one.
+        document.querySelectorAll("[data-logout]").forEach(function (button) {
+            button.addEventListener("click", handleLogout);
+        });
 
         if (navSignUpButton) {
             navSignUpButton.addEventListener("click", function () {
@@ -457,7 +459,8 @@ document.addEventListener("DOMContentLoaded", function () {
             method: method,
             credentials: "same-origin",
             headers: headers,
-            body: settings.body
+            body: settings.body,
+            signal: settings.signal
         });
 
         const payload = await readJson(response);
@@ -619,6 +622,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (profileSection) {
             profileSection.hidden = !user;
         }
+
+        // The facility list (the rooms) belongs to the signed-in dashboard,
+        // so guests do not see it on the landing page.
+        if (facilitiesSection) {
+            facilitiesSection.hidden = !user;
+        }
+        if (facilitiesLink) {
+            facilitiesLink.hidden = !user;
+        }
         if (user && !isAdmin && myCalendarSection && !myCalendarSection.hidden) {
             loadUserCalendar();
         }
@@ -637,6 +649,14 @@ document.addEventListener("DOMContentLoaded", function () {
         adminLink.hidden = !isAdmin;
 
         document.body.classList.toggle("admin-mode", isAdmin);
+        // Students, faculty and staff get their own dashboard view. The public
+        // landing page (hero, overview, about, guide, contact, map) is hidden.
+        const dashboardUser = Boolean(user && !isAdmin);
+        document.body.classList.toggle("user-mode", dashboardUser);
+        const logoLink = document.querySelector(".navbar .logo");
+        if (logoLink) {
+            logoLink.setAttribute("href", dashboardUser ? "#facilities" : "#home");
+        }
 
         if (user && user.role !== "ADMIN") {
             loadMyReservations();
@@ -822,17 +842,52 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function handleLogout() {
-        setBusy(navLogoutButton, true, "Logging out...", "Log Out");
+        if (state.loggingOut) {
+            return;
+        }
+        state.loggingOut = true;
+
+        const buttons = Array.prototype.slice.call(
+            document.querySelectorAll("[data-logout], #navLogoutButton")
+        );
+        buttons.forEach(function (button) {
+            setBusy(button, true, "Logging out...", "Log Out");
+        });
+
+        // Never wait more than a few seconds for the server, so the button
+        // cannot stay on "Logging out..." when the request hangs.
+        const controller = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = window.setTimeout(function () {
+            if (controller) controller.abort();
+        }, 4000);
+
         try {
-            await apiJson("/api/auth/logout", { method: "POST" });
+            await apiJson("/api/auth/logout", {
+                method: "POST",
+                signal: controller ? controller.signal : undefined
+            });
         } catch (error) {
             // Even if the request failed the local state is cleared below.
             console.error("Logout error:", error);
+        } finally {
+            window.clearTimeout(timer);
+            buttons.forEach(function (button) {
+                setBusy(button, false, "Logging out...", "Log Out");
+            });
         }
 
         state.user = null;
-        await ensureCsrfToken();
+        state.loggingOut = false;
+        try {
+            await ensureCsrfToken();
+        } catch (error) {
+            console.error("CSRF token error after logout:", error);
+        }
         renderSession();
+        if (window.location.hash && window.location.hash !== "#home") {
+            window.location.hash = "#home";
+        }
+        window.scrollTo(0, 0);
         openAuthModal("login");
         showMessage(loginMessage, "You have been logged out.", true);
     }
@@ -865,6 +920,8 @@ document.addEventListener("DOMContentLoaded", function () {
             profileNewPassword.value = "";
         } catch (error) {
             showMessage(profileMessage, error.message, false);
+        } finally {
+            // Always give the button back, also after a successful save.
             setBusy(profileButton, false, "Saving...", "Save Profile");
         }
     }
@@ -1238,6 +1295,15 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!selectedFacility || !selectedDate || !startValue || !endValue ||
             !purpose) {
             showMessage(formMessage, "Please complete all fields.", false);
+            return;
+        }
+
+        if (!Number.isFinite(attendees) || attendees < 1 || attendees > 60) {
+            showMessage(
+                formMessage,
+                "Attendees must be between 1 and 60.",
+                false
+            );
             return;
         }
 
@@ -1734,7 +1800,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 activeToggle.className = "btn btn-small btn-ghost";
                 activeToggle.textContent = u.active === false ? "Activate" : "Deactivate";
                 activeToggle.addEventListener("click", async function () {
-                    setBusy(activeToggle, true, "Saving...", activeToggle.textContent);
+                    // Remember the real label; it is replaced while saving.
+                    const idleLabel = activeToggle.textContent;
+                    setBusy(activeToggle, true, "Saving...", idleLabel);
                     try {
                         await apiJson("/api/users/" + u.id + "/active", {
                             method: "PUT",
@@ -1744,7 +1812,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         await loadAdminUsers();
                     } catch (error) {
                         showMessage(userMessage, error.message, false);
-                        setBusy(activeToggle, false, "Saving...", activeToggle.textContent);
+                        setBusy(activeToggle, false, "Saving...", idleLabel);
                     }
                 });
                 activeCell.appendChild(activeToggle);
